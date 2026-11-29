@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="496.062992pt" height="79.370079pt" viewBox="0 0 496.062992 79.370079" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-28T02:12:31.632827</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 79.370079 
+L 496.062992 79.370079 
+L 496.062992 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 14.173228 28.346457 
+L 167.244094 28.346457 
+L 167.244094 51.023622 
+L 14.173228 51.023622 
+z
+" clip-path="url(#pb7cc3b5808)" style="fill: #f7f7f7; stroke: #888888; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 178.582677 28.346457 
+L 331.653543 28.346457 
+L 331.653543 51.023622 
+L 178.582677 51.023622 
+z
+" clip-path="url(#pb7cc3b5808)" style="fill: #f7f7f7; stroke: #888888; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 342.992126 28.346457 
+L 496.062992 28.346457 
+L 496.062992 51.023622 
+L 342.992126 51.023622 
+z
+" clip-path="url(#pb7cc3b5808)" style="fill: #f7f7f7; stroke: #888888; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 178.582677 28.346457 
+L 178.582677 17.007874 
+L 291.968504 17.007874 
+" clip-path="url(#pb7cc3b5808)" style="fill: none; stroke: #222222; stroke-width: 0.7; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 342.992126 28.346457 
+L 342.992126 17.007874 
+L 456.377953 17.007874 
+" clip-path="url(#pb7cc3b5808)" style="fill: none; stroke: #222222; stroke-width: 0.7; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10.15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #222222" x="90.708661" y="42.32166" transform="rotate(-0 90.708661 42.32166)">Bars 1–3: groove</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10.15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #222222" x="255.11811" y="42.322057" transform="rotate(-0 255.11811 42.322057)">1.  groove → go back to the start</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10.15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #222222" x="419.527559" y="42.322057" transform="rotate(-0 419.527559 42.322057)">2.  fill → carry on</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10.15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="248.031496" y="62.164577" transform="rotate(-0 248.031496 62.164577)">First time: play ending 1 and repeat. Second time: skip ending 1, play ending 2.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb7cc3b5808">
+   <rect x="0" y="0" width="496.062992" height="79.370079"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,177 @@
+// End-to-end check + screenshots of every screen at 390px and 1280px, light and dark, plus offline mode.
+// Usage: serve the repo (python3 -m http.server 8090), then: node tools/screens.mjs [baseUrl] [outDir]
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
+import * as L from '../app/logic.js';
+
+const require = createRequire(import.meta.url);
+let pw;
+try { pw = require('playwright'); } catch { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
+
+const BASE = process.argv[2] || 'http://localhost:8090/';
+const OUT = process.argv[3] || 'screenshots';
+mkdirSync(OUT, { recursive: true });
+const DATA = JSON.parse(readFileSync(new URL('../content/lessons.json', import.meta.url)));
+const errors = [];
+const checks = [];
+const ok = (name, cond) => { checks.push([name, !!cond]); if (!cond) console.log('FAIL', name); };
+
+// A believable mid-course state: placed at Day 8, now on Day 19.
+function demoState() {
+  let s = L.applyPlacement(L.newState(Date.now() - 20 * 864e5), 8, [1, 1, 0, 0]);
+  s.settings.kit = 'td1';
+  s.refresherDone = true;
+  let t = Date.now() - 12 * 864e5;
+  const run = (d, out, fb) => { s = L.openLesson(s, d); s = L.finishLesson(s, DATA.lessons[d - 1], out, fb, (t += 864e5)).state; };
+  const F = (o = {}) => ({ difficulty: 'right', instructions: 'clear', time: 'enough', ...o });
+  for (const d of [8, 9, 10, 11]) run(d, 'passed', F());
+  run(12, 'notyet', F({ difficulty: 'hard' })); run(12, 'passed', F());
+  run(13, 'passed', F({ difficulty: 'easy' })); run(14, 'passed', F());
+  run(15, 'notyet', F()); run(15, 'notyet', F()); run(15, 'notyet', F());
+  run(16, 'passed', F()); run(17, 'passed', F()); run(18, 'passed', F({ time: 'more' }));
+  s.days[3] = { ...L.dayRec(s, 3), status: 'passed' };
+  return s;
+}
+
+async function run(theme) {
+  const browser = await pw.chromium.launch();
+  for (const [w, h, tag] of [[390, 844, 'phone'], [1280, 860, 'desktop']]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, deviceScaleFactor: 1, acceptDownloads: true });
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push(`${theme}/${tag} pageerror: ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(`${theme}/${tag} console: ${m.text()}`); });
+    const shot = async (name) => {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(250);
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      ok(`${theme}/${tag}/${name}: no horizontal scroll`, !sw);
+      await page.screenshot({ path: `${OUT}/${tag}-${theme}-${name}.png`, fullPage: true });
+    };
+    const click = (sel) => page.locator(sel).first().click();
+
+    // ---- onboarding through the real UI
+    await page.goto(BASE);
+    await page.waitForSelector('.display');
+    await shot('01-welcome');
+    await click('text=Get started');
+    await shot('02-kit');
+    await click('[data-act=kit][data-v=td1]');
+    await click('[data-act=answer][data-v="1"]'); // played a little
+    await page.waitForSelector('.vis img');
+    await page.click('[data-act=play]');
+    await page.waitForTimeout(400);
+    ok(`${tag}: quiz audio plays`, await page.locator('.play-btn.on').count() === 1);
+    await shot('03-quiz-beat');
+    await click('[data-act=answer][data-v="2"]'); // beat: yes
+    await click('[data-act=answer][data-v="1"]'); // reading: some
+    await click('[data-act=answer][data-v="0"]'); // fills: neither
+    ok(`${tag}: placement -> Day 15`, (await page.textContent('.display')).includes('Day 15'));
+    await shot('04-placement');
+    await click('[data-act=place][data-v="15"]');
+    await page.waitForSelector('text=Setup, grip and safety');
+    await shot('05-refresher');
+    await click('[data-act=refresher-done]');
+    await page.waitForSelector('.hero');
+    ok(`${tag}: Day 15 on Today`, (await page.textContent('.hero .eyebrow')).includes('15'));
+    ok(`${tag}: days 1-14 skipped`, await page.locator('.pad.skipped').count() === 14);
+    await shot('06-today-first');
+
+    // ---- one full lesson: learn -> play -> check-in -> result, with a reload in the middle (resume)
+    await click('[data-act=start]');
+    await page.waitForSelector('.steps');
+    await click('[data-act=step][data-sec=learn][data-i="0"]');
+    await click('[data-act=reveal]');
+    await shot('07-lesson-learn');
+    await click('[data-act=block][data-b=play]');
+    await page.reload();
+    await page.waitForSelector('.segs');
+    ok(`${tag}: resumes at Play after reload`, (await page.textContent('.seg.on')).includes('Play'));
+    await page.click('[data-act=play]');
+    await page.waitForTimeout(700);
+    ok(`${tag}: count highlight moves`, await page.locator('.counts .hit').count() === 1);
+    await shot('08-lesson-play');
+    await page.click('[data-act=play]');
+    await click('[data-act=block][data-b=feedback]');
+    ok(`${tag}: finish disabled until 3 rows`, await page.locator('[data-act=finish][data-v=passed]').isDisabled());
+    await page.check('input[name=difficulty][value=easy]');
+    await page.check('input[name=instructions][value=more]');
+    await page.check('input[name=time][value=enough]');
+    await page.fill('input[name=note]', 'Play step 2');
+    await shot('09-checkin');
+    await click('[data-act=finish][data-v=passed]');
+    await page.waitForSelector('.result');
+    ok(`${tag}: result shows next-day offer`, await page.locator('a.btn:has-text("Start Day 16 now")').count() === 1);
+    await shot('10-result');
+    await page.goto(BASE + '#/today');
+    await page.waitForSelector('.hero');
+    ok(`${tag}: Today moved to Day 16, done for today`, (await page.textContent('.hero')).includes('Done for today'));
+
+    // ---- export, then import restores
+    await page.goto(BASE + '#/settings');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=export]')]);
+    const path = `${OUT}/_backup-${theme}-${tag}.json`;
+    await dl.saveAs(path);
+    ok(`${tag}: export file is a backup`, JSON.parse(readFileSync(path, 'utf8')).app === 'drum90');
+    await shot('16-settings');
+
+    // ---- inject a mid-course state for the rest
+    await page.evaluate((s) => localStorage.setItem('drum90.progress.v1', JSON.stringify(s)), demoState());
+    page.once('dialog', (d) => d.accept());
+    await page.setInputFiles('input[data-act=import]', path);
+    await page.waitForSelector('.hero');
+    ok(`${tag}: import restored Day 16`, (await page.textContent('.hero .eyebrow')).includes('16'));
+    await page.evaluate((s) => localStorage.setItem('drum90.progress.v1', JSON.stringify(s)), demoState());
+    await page.goto(BASE + '#/today'); await page.reload();
+    await page.waitForSelector('.hero');
+    await shot('11-today-midcourse');
+    await page.goto(BASE + '#/plan'); await page.waitForSelector('.stats');
+    ok(`${tag}: plan lists flagged Day 15`, (await page.textContent('.links')).includes('Day 15'));
+    await shot('12-plan');
+    await page.goto(BASE + '#/guide'); await page.waitForSelector('.menu');
+    await shot('13-guide');
+    for (const id of ['read', 'count', 'sticking', 'rhythms', 'rules', 'day', 'sources']) {
+      await page.goto(BASE + '#/guide/' + id); await page.waitForSelector('.h1');
+      await page.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }); })));
+      await shot('14-guide-' + id);
+    }
+    ok(`${tag}: 10 rhythms playable`, (await page.goto(BASE + '#/guide/rhythms'), await page.waitForSelector('.play-btn'), await page.locator('.play-btn').count()) === 10);
+    await page.goto(BASE + '#/lesson/86'); await page.waitForSelector('.weak');
+    ok(`${tag}: Day 86 lists weak spots`, (await page.textContent('.weak')).includes('Day 15'));
+    await shot('15-day86-weak');
+    // a skipped day opens fine
+    await page.goto(BASE + '#/lesson/2'); await page.waitForSelector('.steps');
+    ok(`${tag}: skipped Day 2 opens`, (await page.textContent('.h1')).includes('Holding the sticks'));
+    // non-TD-1 kit gets general steps
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('drum90.progress.v1')); s.settings.kit = 'acoustic'; localStorage.setItem('drum90.progress.v1', JSON.stringify(s)); });
+    await page.goto(BASE + '#/lesson/3'); await page.reload(); await page.waitForSelector('.steps');
+    ok(`${tag}: acoustic kit has no Coach steps on Day 3`, !(await page.textContent('main')).includes('Coach'));
+
+    // ---- offline: service worker serves everything
+    if (tag === 'phone') {
+      await page.goto(BASE + '#/today');
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.reload(); await page.waitForSelector('.hero');
+      await ctx.setOffline(true);
+      await page.reload(); await page.waitForSelector('.hero');
+      await shot('17-offline-today');
+      await page.goto(BASE + '#/lesson/24'); await page.waitForSelector('.steps');
+      await click('[data-act=block][data-b=play]');
+      await page.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }); })));
+      const broken = await page.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length);
+      ok(`${theme}: offline lesson images load`, broken === 0);
+      await shot('18-offline-lesson');
+      await ctx.setOffline(false);
+    }
+    await ctx.close();
+  }
+  await browser.close();
+}
+
+await run('light');
+await run('dark');
+const failed = checks.filter(([, c]) => !c);
+console.log(`checks: ${checks.length - failed.length}/${checks.length} passed`);
+for (const [n] of failed) console.log('  FAILED:', n);
+console.log(errors.length ? 'ERRORS:\n' + [...new Set(errors)].join('\n') : 'no page errors');
+process.exit(failed.length || errors.length ? 1 : 0);

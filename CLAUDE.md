@@ -1,0 +1,79 @@
+# Drum 90: beginner drum course + practice app
+
+Project brief for Claude Code. Read this first in every session.
+
+## What this is
+A 90-day course that takes a complete beginner (never played an instrument) to roughly RSL Rockschool Debut / Trinity Initial drum level, plus a daily practice app that delivers it. Built for Tim (Roland TD-1 e-kit, up to 2 h/day), to be shared publicly with people who don't use Claude.
+
+## Status (28 Nov 2026)
+- DONE: 90 lessons written, validated and laid out (`docs/Drum_90_Lessons.pdf`); starter worksheets (`docs/Drum_Starter_Worksheets.pdf`); lesson data (`content/lessons.json`); phone-size notation/diagram SVGs (`content/vis/`); generator scripts (`source/`).
+- BUILT (28 Nov 2026, local only): the PWA (all screens, placement quiz, audio, local save, export/import, offline), 30 unit tests, e2e/screenshot script (158 checks, light/dark, 390/1280, offline). Local git repo on `main`, NOT pushed: no GitHub remote yet, no Pages yet.
+- Waiting on Tim: GitHub username + repo name; review of `content/kit_general.json` (general-kit wording is a draft); content licence choice.
+- After ANY change to app/ or content/: run `node tools/build-sw.mjs` or installed copies won't update.
+- An earlier 6-screen design mock-up exists as a Claude design canvas (Drum Tracker, v2). It predates the feedback box, lesson visuals and inline definitions; use it only for look and screen list.
+
+## Decisions already made (don't reopen without Tim)
+- **Platform:** progressive web app (PWA), static files, in a public GitHub repo, hosted free on GitHub Pages. Installs to phone and desktop home screen; works offline. No app store. No Claude account needed to use it.
+- **Saving (v1):** progress saved on the device (localStorage/IndexedDB) + Export / Import progress buttons (JSON). No accounts in v1.
+- **v2 (later, only if people use it):** "Sign in with Google" via Firebase or Supabase for cross-device sync. Needs a privacy policy.
+- **Later options only:** Capacitor for app stores; native/Expo only if MIDI scoring on iPhone is wanted (Web MIDI works on desktop Chrome/Edge, not iPhone Safari: check).
+- **Metronome:** default is the kit's own metronome; app shows the BPM to set. App also plays each bar (tap to hear) with synthesized drum sounds via Web Audio.
+- **Kit-agnostic:** add a "your kit" setting. TD-1 users see Coach-mode and button steps; others get general steps.
+- **Placement quiz on first launch (max 4 questions)**, each with a picture/sound where relevant:
+  1. Played drums before? Never / A little / Yes regularly
+  2. Can you play this beat (Rhythm 1, shown + playable) steadily at 70 BPM? No / Slowly / Yes
+  3. Can you read this bar (eighths + a rest)? No / Some / Yes
+  4. Can you play a fill landing the crash on 1, and sixteenth notes? Neither / Fills only / Both
+  Placement: mostly no → Day 1; a little + slow beat → Day 8; beat yes + reads some → Day 15; beat + reading + fills → Day 29.
+  Skipped days are marked "skipped", never deleted, always openable. Anyone skipping Days 1–2 gets a 5-minute setup/grip/safety refresher. Two "too hard" ticks in the first week → suggest moving back a stage.
+
+## App screens (minimal, uncluttered: one job per screen, 3 tabs)
+- **Today:** day N of 90, today's Learn + Play titles, one primary "Start / Continue" button, "Only 30 minutes?" option. Progress shown as a 90-pad grid (drum-machine step-sequencer idea).
+- **Lesson:** Learn (steps, visuals, check question with reveal) → Play (notation with tap-to-hear + BPM, steps, pass test, common mistake) → "How did it go?" (3 rows) → Passed / Not yet. Must be resumable after any block.
+- **Plan:** 90-day grid by phase, best tempos, lessons marked too hard, tests passed. Tap any day to open it.
+- **Guide:** how to read the bars, counting chart, sticking, Rhythms 1–10 (playable), rules, how a day runs, sources.
+
+## Lesson rules the app must implement
+- Start every new exercise at 60 BPM; +5 BPM only after a pass.
+- Pass (default): 20 reps or 2 minutes without stopping, counting aloud, on the click.
+- "Not yet": repeat next day, max 2 repeats, then move on and flag for Day 86 (weak-spot day).
+- Feedback rules: Too easy → +5 BPM or start next day early. Too hard → repeat 10 BPM slower (max twice). Needed more instructions → note the step, point to Guide. Needed more time → split across two days; same box 3 days running → suggest the 30-minute day.
+- Day types: Full (Weeks 1–4 capped at 60/75/90/105 min, then 120), Light (60 min, review), Test (45 min, record).
+
+## Data (`content/lessons.json`)
+`{lessons:[{day,type,learn_title,learn[],check[q,a],play_title,play[],pass_,mistake,src,vis:{learn[],play[]}}], rhythms:[...]}`.
+Each vis item: `{cap,kind:'bar'|'read'|'diag',src:'vis/vNNN.svg',aspect,audio?}`. `audio` for bars = `{sub,hits:{hh,ride,crash,sn,t1,t2,ft,kick,hf:[steps]},accent,ghost,flam,open,crash_next}` (steps = 4*sub per bar); for reading lines = `{beats:[...],length}`.
+Definitions are already inlined in brackets at first mention. SVGs are white-background, black ink, sized for ~360–700px width.
+
+## Content generator (`source/`)
+Python 3 + matplotlib. `lessons1/2/3/5/6a/6b.py` build the lesson list (6b is final). `vis.py` = visuals per day; `nota2.py` = notation renderer; `diagrams.py` = setup/grip/stroke diagrams; `glossary.py` = inline definitions; `validate.py` = consistency check (must print `FAILS: []`); `make_cards2.py` = lessons PDF; `build_assets.py` = app JSON + SVGs (writes into `content/`). Paths are now repo-relative. Crash label in `nota2.py` was wrapped to 3 lines (was clipped); only the 9 crash-landing SVGs were regenerated, the PDFs were not.
+
+## Quality bar (Tim's standard)
+- Assume zero prior knowledge. Full instructions for every unit, not headings. Theory + practical daily.
+- Define terms inline at first mention. A visual for every concrete step.
+- Every unit ends with the feedback check.
+- Self-validate consistency before delivering; fix uneven parts first.
+- Check facts and cite sources; unverified = "check". No song transcriptions or lyrics (songs are named only).
+- Be decisive; short replies; one recommended path.
+
+## How to prove it works before sharing
+1. Unit tests for progress logic, repeats/skips, feedback rules, placement, export/import.
+2. `validate.py` passes.
+3. Headless browser (Playwright) screenshots of every screen at 390px and 1280px, light and dark, offline mode.
+4. Tim uses it for a week on his phone (sound, install, feel).
+5. 3–5 beta testers with a short feedback form, then public.
+
+## Interpretations made in the build (Tim to confirm)
+- Too hard + Passed: the pass stands, tempo stays the same (no +5). Too hard + Not yet: repeat 10 BPM slower.
+- Needed more time + Not yet: tomorrow is "part 2", once per lesson, and doesn't use up a repeat.
+- Placement: "Never" on Q1 goes straight to Day 1 (skips Q2-4). Day 29 needs beat Yes + reading Yes + fills.
+- Tempo is tracked per pattern (same bar on different days shares its tempo).
+- Starter Worksheets say +4 BPM; lessons say +5. App uses +5 everywhere.
+
+## Build order
+1. Create repo (ask Tim for GitHub username and repo name; confirm before making it public).
+2. Static PWA: index.html + app JS/CSS + manifest + service worker + content/.
+3. Placement quiz, Today, Lesson, Plan, Guide, audio, local save, export/import.
+4. Tests + screenshots (above). Fix.
+5. Enable GitHub Pages; Tim installs and trials.
+6. Licence: MIT for code; Tim to choose for lesson content (CC or all rights reserved). Not legal advice.

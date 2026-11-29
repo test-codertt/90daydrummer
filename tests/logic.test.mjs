@@ -1,0 +1,294 @@
+// Run: node --test tests/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as L from '../app/logic.js';
+
+const DATA = JSON.parse(readFileSync(new URL('../content/lessons.json', import.meta.url)));
+const lesson = (d) => DATA.lessons[d - 1];
+const T0 = new Date('2026-12-01T09:00:00').getTime();
+const DAY = 86400000;
+const fb = (o = {}) => ({ difficulty: 'right', instructions: 'clear', time: 'enough', ...o });
+
+function fresh(start = 1) { return L.applyPlacement(L.newState(T0), start, null, T0); }
+function finish(s, d, outcome, f, t = T0) { return L.finishLesson(s, lesson(d), outcome, fb(f), t); }
+
+// ---------- content sanity
+test('lessons.json has 90 days in order and 10 rhythms', () => {
+  assert.equal(DATA.lessons.length, 90);
+  DATA.lessons.forEach((l, i) => assert.equal(l.day, i + 1));
+  assert.equal(DATA.rhythms.length, 10);
+});
+
+test('every bar audio step is inside its bar', () => {
+  for (const l of DATA.lessons) for (const v of L.lessonVisuals(l)) {
+    if (v.kind !== 'bar' || !v.audio) continue;
+    const n = 4 * v.audio.sub;
+    for (const steps of Object.values(v.audio.hits)) for (const s of steps) assert.ok(s >= 0 && s < n, `day ${l.day} ${v.src}`);
+  }
+});
+
+// ---------- day lengths
+test('day minutes follow the caps', () => {
+  assert.equal(L.dayMinutes(1, 'Full'), 60);
+  assert.equal(L.dayMinutes(8, 'Full'), 75);
+  assert.equal(L.dayMinutes(15, 'Full'), 90);
+  assert.equal(L.dayMinutes(22, 'Full'), 105);
+  assert.equal(L.dayMinutes(29, 'Full'), 120);
+  assert.equal(L.dayMinutes(4, 'Light'), 60);
+  assert.equal(L.dayMinutes(7, 'Test'), 45);
+  assert.equal(L.dayPlan(40, 'Full', true).minutes, 30);
+  assert.equal(L.dayPlan(40, 'Full', true).blocks.reduce((a, b) => a + b.min, 0), 30);
+  assert.equal(L.dayPlan(40, 'Full', false).blocks.reduce((a, b) => a + b.min, 0), 120);
+});
+
+// ---------- placement
+test('placement: mostly no -> Day 1', () => {
+  assert.equal(L.placementDay([0]), 1);
+  assert.equal(L.placementDay([0, 2, 2, 2]), 1); // never played drums
+  assert.equal(L.placementDay([1, 0, 0, 0]), 1);
+  assert.equal(L.placementDay([2, 0, 2, 2]), 1);
+});
+test('placement: a little + slow beat -> Day 8', () => {
+  assert.equal(L.placementDay([1, 1, 0, 0]), 8);
+  assert.equal(L.placementDay([1, 2, 0, 0]), 8);
+  assert.equal(L.placementDay([2, 1, 2, 2]), 8);
+});
+test('placement: beat yes + reads some -> Day 15', () => {
+  assert.equal(L.placementDay([1, 2, 1, 0]), 15);
+  assert.equal(L.placementDay([2, 2, 1, 2]), 15);
+  assert.equal(L.placementDay([2, 2, 2, 0]), 15);
+});
+test('placement: beat + reading + fills -> Day 29', () => {
+  assert.equal(L.placementDay([2, 2, 2, 1]), 29);
+  assert.equal(L.placementDay([1, 2, 2, 2]), 29);
+});
+
+test('placement marks earlier days skipped, never deletes, refresher only past Day 2', () => {
+  const s = fresh(15);
+  assert.equal(s.current, 15);
+  for (let d = 1; d < 15; d++) assert.equal(L.dayRec(s, d).status, 'skipped');
+  assert.equal(L.dayRec(s, 15).status, 'todo');
+  assert.equal(s.refresherDone, false);
+  assert.equal(fresh(1).refresherDone, true);
+  // a skipped day can still be opened and passed without moving Today
+  const o = L.openLesson(s, 3);
+  const r = L.finishLesson(o, lesson(3), 'passed', fb(), T0);
+  assert.equal(L.dayRec(r.state, 3).status, 'passed');
+  assert.equal(r.state.current, 15);
+});
+
+// ---------- tempo
+test('new exercise starts at 60, +5 only after a pass', () => {
+  let s = fresh();
+  const k = L.exerciseKeys(lesson(8))[0];
+  assert.equal(L.tempoFor(s, k), 60);
+  s = finish(s, 8, 'notyet').state;
+  assert.equal(L.tempoFor(s, k), 60);
+  s = finish(s, 8, 'passed').state;
+  assert.equal(L.tempoFor(s, k), 65);
+  assert.equal(s.tempos[k].best, 60);
+});
+
+test('same pattern keeps its tempo across days (Rhythm 1 on Day 8 and Day 10)', () => {
+  const r1 = L.exerciseKey(DATA.rhythms[0]);
+  assert.ok(L.exerciseKeys(lesson(8)).includes(r1));
+  assert.ok(L.exerciseKeys(lesson(10)).includes(r1));
+});
+
+// ---------- not yet / repeats
+test('Not yet: repeat next day, max 2 repeats, then move on and flag for Day 86', () => {
+  let s = L.openLesson(fresh(5), 5);
+  let r = finish(s, 5, 'notyet');
+  assert.equal(L.dayRec(r.state, 5).status, 'repeat');
+  assert.equal(r.state.current, 5);
+  assert.equal(r.advice[0].kind, 'repeat');
+  r = finish(r.state, 5, 'notyet');
+  assert.equal(L.dayRec(r.state, 5).repeats, 2);
+  assert.equal(r.state.current, 5);
+  r = finish(r.state, 5, 'notyet');
+  assert.equal(L.dayRec(r.state, 5).status, 'flagged');
+  assert.equal(r.advice[0].kind, 'flagged');
+  assert.equal(r.state.current, 6);
+  assert.deepEqual(L.weakSpots(r.state).map((w) => w.day), [5]);
+});
+
+test('Passed moves Today to the next open day', () => {
+  let s = fresh();
+  s = finish(s, 1, 'passed').state;
+  assert.equal(s.current, 2);
+  assert.equal(L.dayRec(s, 1).status, 'passed');
+});
+
+test('finishing Day 90 completes the course', () => {
+  let s = fresh(29);
+  s = { ...s, current: 90 };
+  s = finish(s, 90, 'passed').state;
+  assert.ok(L.isComplete(s));
+});
+
+// ---------- feedback rules
+test('Too easy + passed: +5 and offer to start the next day early', () => {
+  const r = finish(fresh(), 8, 'passed', { difficulty: 'easy' });
+  assert.deepEqual(r.advice[0], { kind: 'easy', next: 9 });
+  assert.equal(L.tempoFor(r.state, L.exerciseKeys(lesson(8))[0]), 65);
+});
+
+test('Too hard + not yet: repeat 10 BPM slower, at most twice, then flag', () => {
+  let s = fresh();
+  const k = L.exerciseKeys(lesson(8))[0];
+  s.tempos[k] = { bpm: 80, best: 75 };
+  let r = finish(s, 8, 'notyet', { difficulty: 'hard' });
+  assert.equal(r.advice[0].kind, 'slower');
+  assert.equal(L.tempoFor(r.state, k), 70);
+  r = finish(r.state, 8, 'notyet', { difficulty: 'hard' });
+  assert.equal(L.tempoFor(r.state, k), 60);
+  r = finish(r.state, 8, 'notyet', { difficulty: 'hard' });
+  assert.equal(L.dayRec(r.state, 8).status, 'flagged');
+  assert.equal(L.tempoFor(r.state, k), 60);
+  assert.ok(L.dayRec(r.state, 8).tooHard);
+});
+
+test('slower never goes below 40 BPM', () => {
+  let s = fresh();
+  const k = L.exerciseKeys(lesson(8))[0];
+  s.tempos[k] = { bpm: 45, best: 0 };
+  const r = finish(s, 8, 'notyet', { difficulty: 'hard' });
+  assert.equal(L.tempoFor(r.state, k), 40);
+});
+
+test('Too hard + passed: pass stands, tempo stays the same', () => {
+  const r = finish(fresh(), 8, 'passed', { difficulty: 'hard' });
+  assert.equal(L.dayRec(r.state, 8).status, 'passed');
+  assert.equal(L.tempoFor(r.state, L.exerciseKeys(lesson(8))[0]), 60);
+  assert.equal(r.advice[0].kind, 'hardPassed');
+});
+
+test('Needed more instructions: note saved, Guide suggested', () => {
+  const r = finish(fresh(), 8, 'notyet', { instructions: 'more', note: 'step 3' });
+  assert.equal(L.dayRec(r.state, 8).notes[0].text, 'step 3');
+  assert.ok(r.advice.some((a) => a.kind === 'guide' && a.note === 'step 3'));
+});
+
+test('Needed more time + not yet: split across two days without using a repeat', () => {
+  let r = finish(fresh(8), 8, 'notyet', { time: 'more' });
+  assert.equal(L.dayRec(r.state, 8).status, 'split');
+  assert.equal(L.dayRec(r.state, 8).repeats, 0);
+  assert.equal(r.state.current, 8);
+  // second time it becomes a normal repeat
+  r = finish(r.state, 8, 'notyet', { time: 'more' });
+  assert.equal(L.dayRec(r.state, 8).status, 'repeat');
+});
+
+test('Needed more time 3 sessions running: suggest the 30-minute day', () => {
+  let s = fresh();
+  let r = finish(s, 1, 'passed', { time: 'more' }, T0);
+  assert.ok(!r.advice.some((a) => a.kind === 'thirty'));
+  r = finish(r.state, 2, 'passed', { time: 'more' }, T0 + DAY);
+  assert.ok(!r.advice.some((a) => a.kind === 'thirty'));
+  r = finish(r.state, 3, 'passed', { time: 'more' }, T0 + 2 * DAY);
+  assert.ok(r.advice.some((a) => a.kind === 'thirty'));
+  // not suggested if already on 30-minute days
+  const s2 = { ...r.state, settings: { ...r.state.settings, short: true } };
+  const r2 = finish(s2, 4, 'passed', { time: 'more' }, T0 + 3 * DAY);
+  assert.ok(!r2.advice.some((a) => a.kind === 'thirty'));
+});
+
+test('Two too-hard ticks in the first week after placement: suggest moving back a stage, once', () => {
+  let s = fresh(15);
+  let r = finish(s, 15, 'passed', { difficulty: 'hard' });
+  assert.ok(!r.advice.some((a) => a.kind === 'moveBack'));
+  r = finish(r.state, 16, 'notyet', { difficulty: 'hard' });
+  const mb = r.advice.find((a) => a.kind === 'moveBack');
+  assert.deepEqual(mb, { kind: 'moveBack', to: 8 });
+  r = finish(r.state, 16, 'notyet', { difficulty: 'hard' });
+  assert.ok(!r.advice.some((a) => a.kind === 'moveBack'));
+  // accept: days 8-14 come back as todo, Today = 8, passed days kept
+  const m = L.moveBack(r.state);
+  assert.equal(m.current, 8);
+  for (let d = 8; d < 15; d++) assert.equal(L.dayRec(m, d).status, 'todo');
+  assert.equal(L.dayRec(m, 7).status, 'skipped');
+  assert.equal(L.dayRec(m, 15).status, 'passed');
+});
+
+test('no move-back suggestion for people who started on Day 1', () => {
+  let r = finish(fresh(1), 1, 'passed', { difficulty: 'hard' });
+  r = finish(r.state, 2, 'passed', { difficulty: 'hard' });
+  assert.ok(!r.advice.some((a) => a.kind === 'moveBack'));
+});
+
+// ---------- resumable
+test('lesson resumes at the block where it stopped, with ticked steps', () => {
+  let s = L.openLesson(fresh(), 6);
+  assert.equal(L.dayRec(s, 6).block, 'learn');
+  s = L.toggleStep(s, 6, 'learn', 1);
+  s = L.setBlock(s, 6, 'play');
+  s = L.saveDraftFeedback(s, 6, { difficulty: 'easy' });
+  const reopened = L.openLesson(JSON.parse(JSON.stringify(s)), 6);
+  assert.equal(L.dayRec(reopened, 6).block, 'play');
+  assert.equal(L.dayRec(reopened, 6).steps.learn1, true);
+  assert.equal(L.dayRec(reopened, 6).draftFb.difficulty, 'easy');
+  assert.throws(() => L.setBlock(s, 6, 'nope'));
+});
+
+test('reopening a passed day starts again at Learn and keeps its status', () => {
+  let s = finish(fresh(), 1, 'passed').state;
+  s = L.openLesson(s, 1);
+  assert.equal(L.dayRec(s, 1).block, 'learn');
+  assert.equal(L.dayRec(s, 1).status, 'passed');
+});
+
+test('a repeat day reopens at Learn, labelled as a repeat', () => {
+  let s = L.openLesson(fresh(5), 5);
+  s = finish(s, 5, 'notyet').state;
+  assert.equal(L.dayRec(s, 5).block, 'result');
+  s = L.openLesson(s, 5);
+  assert.equal(L.dayRec(s, 5).block, 'learn');
+  assert.equal(L.dayLabel(L.dayRec(s, 5)), 'Repeat 1 of 2');
+});
+
+test('done today is based on the calendar date', () => {
+  const s = finish(fresh(), 1, 'passed', {}, T0).state;
+  assert.ok(L.doneToday(s, T0 + 3600000));
+  assert.ok(!L.doneToday(s, T0 + DAY));
+});
+
+test('functions never mutate their input', () => {
+  const s = fresh();
+  const snap = JSON.stringify(s);
+  L.finishLesson(s, lesson(1), 'passed', fb(), T0);
+  L.openLesson(s, 2); L.toggleStep(s, 2, 'learn', 0); L.moveBack(s);
+  assert.equal(JSON.stringify(s), snap);
+});
+
+// ---------- export / import
+test('export -> import round-trips progress', () => {
+  let s = fresh(8);
+  s = finish(s, 8, 'passed').state;
+  const text = L.exportState(s, T0);
+  const back = L.importState(text);
+  assert.equal(back.current, 9);
+  assert.equal(L.dayRec(back, 8).status, 'passed');
+  assert.equal(L.dayRec(back, 3).status, 'skipped');
+  assert.equal(back.lastExport, T0);
+});
+
+test('import rejects bad files with a plain message', () => {
+  assert.throws(() => L.importState('not json'), /isn't a Drum 90 backup/);
+  assert.throws(() => L.importState('{"app":"other"}'), /isn't a Drum 90 progress backup/);
+  const good = JSON.parse(L.exportState(fresh(), T0));
+  assert.throws(() => L.importState(JSON.stringify({ ...good, schema: 99 })), /newer version/);
+  const bad = structuredClone(good); bad.state.current = 500;
+  assert.throws(() => L.importState(JSON.stringify(bad)), /damaged/);
+  const bad2 = structuredClone(good); bad2.state.days = { 200: {} };
+  assert.throws(() => L.importState(JSON.stringify(bad2)), /damaged/);
+  const bad3 = structuredClone(good); delete bad3.state.sessions;
+  assert.throws(() => L.importState(JSON.stringify(bad3)), /damaged/);
+});
+
+test('import fills in settings added in later versions', () => {
+  const good = JSON.parse(L.exportState(fresh(), T0));
+  delete good.state.settings.short;
+  const back = L.importState(JSON.stringify(good));
+  assert.equal(back.settings.short, false);
+});
