@@ -7,8 +7,10 @@ A 90-day course that takes a complete beginner (never played an instrument) to r
 
 ## Status (28 Nov 2026)
 - DONE: 90 lessons written, validated and laid out (`docs/Drum_90_Lessons.pdf`); starter worksheets (`docs/Drum_Starter_Worksheets.pdf`); lesson data (`content/lessons.json`); phone-size notation/diagram SVGs (`content/vis/`); generator scripts (`source/`).
-- BUILT (28 Nov 2026, local only): the PWA (all screens, placement quiz, audio, local save, export/import, offline), 30 unit tests, e2e/screenshot script (158 checks, light/dark, 390/1280, offline). Local git repo on `main`, NOT pushed: no GitHub remote yet, no Pages yet.
-- Waiting on Tim: GitHub username + repo name; review of `content/kit_general.json` (general-kit wording is a draft); content licence choice.
+- LIVE (29 Nov 2026): repo https://github.com/test-codertt/90daydrummer (public, `main`), GitHub Pages at https://test-codertt.github.io/90daydrummer/ . The PWA (all screens, placement quiz, audio, local save, export/import, offline), 30 unit tests, e2e/screenshot script: 158/158 checks pass against the live site (light/dark, 390/1280, offline).
+- Now: build order step 5, Tim's one-week phone trial. Then 3-5 beta testers.
+- Waiting on Tim: review of `content/kit_general.json` (general-kit wording is a draft); confirm the "Interpretations" below; content licence choice.
+- Cloud sessions: the "90daydrummer" environment allows test-codertt.github.io so the e2e script can run against the live site.
 - After ANY change to app/ or content/: run `node tools/build-sw.mjs` or installed copies won't update.
 - An earlier 6-screen design mock-up exists as a Claude design canvas (Drum Tracker, v2). It predates the feedback box, lesson visuals and inline definitions; use it only for look and screen list.
 

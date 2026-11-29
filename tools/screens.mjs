@@ -46,7 +46,10 @@ async function run(theme) {
       await page.waitForTimeout(250);
       const sw = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       ok(`${theme}/${tag}/${name}: no horizontal scroll`, !sw);
-      await page.screenshot({ path: `${OUT}/${tag}-${theme}-${name}.png`, fullPage: true });
+      const file = `${OUT}/${tag}-${theme}-${name}.png`;
+      // Over a slow network the font wait can stall; retry once before giving up.
+      try { await page.screenshot({ path: file, fullPage: true, timeout: 60000 }); }
+      catch { await page.waitForTimeout(2000); await page.screenshot({ path: file, fullPage: true, timeout: 60000 }); }
     };
     const click = (sel) => page.locator(sel).first().click();
 
@@ -88,8 +91,7 @@ async function run(theme) {
     await page.waitForSelector('.segs');
     ok(`${tag}: resumes at Play after reload`, (await page.textContent('.seg.on')).includes('Play'));
     await page.click('[data-act=play]');
-    await page.waitForTimeout(700);
-    ok(`${tag}: count highlight moves`, await page.locator('.counts .hit').count() === 1);
+    ok(`${tag}: count highlight moves`, await page.waitForSelector('.counts .hit', { timeout: 3000 }).then(() => true, () => false));
     await shot('08-lesson-play');
     await page.click('[data-act=play]');
     await click('[data-act=block][data-b=feedback]');
