@@ -3,6 +3,7 @@ import * as L from './logic.js';
 import * as Store from './store.js';
 import * as Audio from './audio.js';
 import { GUIDE, REFRESHER } from './guide.js';
+import * as Sync from './sync.js';
 
 export const VERSION = '0.1.0';
 
@@ -15,7 +16,18 @@ const $app = document.getElementById('app');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const go = (hash) => { if (location.hash === hash) render(); else location.hash = hash; };
-function commit(next) { S = next; S.updatedAt = Date.now(); if (!Store.save(S)) toast("Couldn't save on this device. Export your progress to keep it."); }
+function commit(next) {
+  S = next; S.updatedAt = Date.now();
+  if (!Store.save(S)) toast("Couldn't save on this device. Export your progress to keep it.");
+  Sync.scheduleSync(getS, applyRemote);
+}
+const getS = () => S;
+// Progress arriving from another device: save it, and redraw unless the person is typing or mid-quiz.
+function applyRemote(next) {
+  S = next; Store.save(S);
+  const typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (!typing && !location.hash.startsWith('#/start')) render();
+}
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.hidden = false;
@@ -148,6 +160,7 @@ function viewStart() {
       <p class="lead">90 days of short, complete lessons that take you from never having played to roughly a first drum exam (RSL Debut / Trinity Initial).</p>
       <ul class="bullets"><li>One lesson a day: learn it, play it, tick how it went.</li><li>Tap any bar to hear it.</li><li>Works offline. Your progress stays on this device.</li></ul>
       <button class="btn primary big" data-act="quiz-next">Get started</button>
+      ${Sync.configured ? '<a class="btn secondary big" href="#/signin">I already use Drum 90: sign in</a>' : ''}
       <label class="btn quiet file">Restore a backup<input type="file" accept="application/json,.json" data-act="import" hidden></label>
     </main>`;
   }
@@ -403,6 +416,59 @@ function viewGuide(id) {
   return shell('guide', `<h1 class="h1">${g.title}</h1>${g.body.map(part).join('')}`, { header: topbar('Guide', { back: '#/guide' }) });
 }
 
+// ---------- Sign in / sync
+
+const auth = { email: '', sent: false, busy: false, error: '' };
+const G_LOGO = '<svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+
+function signInBlock() {
+  return `<div class="signin">
+    <button class="btn google big" data-act="google">${G_LOGO}<span>Continue with Google</span></button>
+    <details class="code-signin" ${auth.sent || auth.email ? 'open' : ''}><summary>Or sign in with a code sent to your email</summary>
+      ${!auth.sent
+        ? `<label class="field"><span>Email</span><input id="auth-email" type="email" autocomplete="email" inputmode="email" value="${esc(auth.email)}" placeholder="you@example.com"></label>
+           <button class="btn secondary" data-act="send-code" ${auth.busy ? 'disabled' : ''}>Send me a code</button>`
+        : `<p class="muted small">We sent a code to <b>${esc(auth.email)}</b>. It can take a minute; check spam too.</p>
+           <label class="field"><span>Code</span><input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
+           <div class="two"><button class="btn primary" data-act="verify-code" ${auth.busy ? 'disabled' : ''}>Sign in</button><button class="btn quiet" data-act="code-reset">Use another email</button></div>`}
+    </details>
+    ${auth.error ? `<p class="error" role="alert">${esc(auth.error)}</p>` : ''}
+    <p class="muted small">We store only your email and your drum progress, so it can follow you between devices. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+  </div>`;
+}
+
+function viewSignIn() {
+  if (!Sync.configured) return viewNotFound();
+  if (Sync.signedIn()) { location.replace(S.placement ? '#/today' : '#/start'); return ''; }
+  const back = S.placement ? '#/settings' : '#/start';
+  return shell('', `<h1 class="h1">Sign in</h1><p class="lead">Pick up where you left off on any phone, tablet or computer.</p>${signInBlock()}`,
+    { header: topbar('Sign in', { back }) });
+}
+
+function syncSection() {
+  if (!Sync.configured) return '';
+  if (!Sync.signedIn()) {
+    return `<section class="block"><h2 class="h2">Sync across devices</h2>
+      <p class="muted small">Sign in to keep your progress in step on your phone, tablet and computer. Optional: the app works fully without it.</p>${signInBlock()}</section>`;
+  }
+  const s = Sync.session(), info = Sync.syncInfo();
+  const when = info.at ? new Date(info.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'not yet';
+  return `<section class="block"><h2 class="h2">Sync across devices</h2>
+    <p class="small">Signed in${s.email ? ` as <b>${esc(s.email)}</b>` : ''}. Last synced: <b>${when}</b>.</p>
+    ${info.status === 'error' || info.status === 'offline' ? `<p class="error small" role="alert">${esc(info.message)}</p>` : ''}
+    <div class="two"><button class="btn secondary" data-act="sync-now">Sync now</button><button class="btn quiet" data-act="sign-out">Sign out</button></div>
+    <p class="muted small">Your progress syncs automatically after each change. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <button class="linkish" data-act="delete-account">Delete my account</button></p></section>`;
+}
+
+async function afterSignIn() {
+  auth.sent = false; auth.error = ''; auth.busy = false;
+  toast('Signed in. Syncing your progress…');
+  const info = await Sync.syncNow(getS, applyRemote);
+  if (info && info.status === 'error') toast(info.message);
+  if (S.placement) go(location.hash.startsWith('#/settings') ? '#/settings' : '#/today');
+  else { quiz.step = S.settings.kit ? 2 : 1; quiz.answers = []; go('#/start'); }
+}
+
 // ---------- Settings
 
 function viewSettings() {
@@ -410,18 +476,19 @@ function viewSettings() {
   const radio = (name, v, t, cur) => `<label class="opt"><input type="radio" name="${name}" value="${v}" ${cur === v ? 'checked' : ''} data-act="${name}"><span>${t}</span></label>`;
   const last = S.lastExport ? new Date(S.lastExport).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'never';
   return shell('', `
+    ${syncSection()}
     <section class="block"><h2 class="h2">Your kit</h2><div class="opts stack">${radio('kitset', 'td1', 'Roland TD-1', k)}${radio('kitset', 'ekit', 'Another electronic kit', k)}${radio('kitset', 'acoustic', 'Acoustic kit or practice pad', k)}</div>
       <p class="muted small">TD-1 users see the Coach-mode and button steps. Other kits get general steps.</p></section>
     <section class="block"><h2 class="h2">Look</h2><div class="opts">${radio('theme', 'system', 'System', th)}${radio('theme', 'light', 'Light', th)}${radio('theme', 'dark', 'Dark', th)}</div></section>
     <section class="block"><h2 class="h2">Backup</h2>
-      <p class="muted small">Your progress is saved on this device only. Export a backup now and then, or to move to another phone or computer. Last backup: <b>${last}</b>.</p>
+      <p class="muted small">${Sync.signedIn() ? 'Your progress is saved on this device and in your account.' : 'Your progress is saved on this device only.'} A backup file is a safe extra copy. Last backup: <b>${last}</b>.</p>
       <div class="two"><button class="btn secondary" data-act="export">Export progress</button>
       <label class="btn secondary file">Import progress<input type="file" accept="application/json,.json" data-act="import" hidden></label></div></section>
     <section class="block"><h2 class="h2">Start again</h2>
       <div class="two"><button class="btn quiet" data-act="redo-quiz">Retake placement quiz</button><button class="btn danger" data-act="reset">Reset all progress</button></div></section>
     <section class="block"><h2 class="h2">Sound</h2><p class="muted small">"Hear it" plays each bar with built-in drum sounds and a soft click on each beat. No sound on iPhone? Check the silent switch and the volume. For practice, use your kit's own metronome at the BPM shown.</p></section>
-    <section class="block"><h2 class="h2">About</h2><p class="muted small">Drum 90 v${VERSION}. Free, works offline, no account. App code: MIT licence. Lesson content: © the author.</p>
-      <ul class="links"><li><a href="docs/Drum_90_Lessons.pdf" target="_blank" rel="noopener">All 90 lessons (PDF)</a></li><li><a href="docs/Drum_Starter_Worksheets.pdf" target="_blank" rel="noopener">Starter worksheets (PDF)</a></li></ul></section>`,
+    <section class="block"><h2 class="h2">About</h2><p class="muted small">Drum 90 v${VERSION}. Free, works offline, account optional. App code: MIT licence. Lesson content: © the author.</p>
+      <ul class="links"><li><a href="docs/Drum_90_Lessons.pdf" target="_blank" rel="noopener">All 90 lessons (PDF)</a></li><li><a href="docs/Drum_Starter_Worksheets.pdf" target="_blank" rel="noopener">Starter worksheets (PDF)</a></li><li><a href="privacy.html" target="_blank" rel="noopener">Privacy</a></li></ul></section>`,
   { header: topbar('Settings', { back: '#/today' }) });
 }
 
@@ -438,7 +505,7 @@ function render() {
   applyTheme();
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   let route = parts[0] || 'today';
-  if (needsOnboarding() && route !== 'start') { location.replace('#/start'); return; }
+  if (needsOnboarding() && route !== 'start' && route !== 'signin') { location.replace('#/start'); return; }
   let html;
   if (route === 'start') html = viewStart();
   else if (route === 'today') html = viewToday();
@@ -446,6 +513,7 @@ function render() {
   else if (route === 'plan') html = viewPlan();
   else if (route === 'guide') html = viewGuide(parts[1]);
   else if (route === 'settings') html = viewSettings();
+  else if (route === 'signin') html = viewSignIn();
   else if (route === 'refresher') html = viewRefresher();
   else html = viewNotFound();
   $app.innerHTML = html;
@@ -556,8 +624,47 @@ $app.addEventListener('click', (e) => {
     case 'redo-quiz':
       if (confirm('Retake the placement quiz? Lessons you have passed stay passed.')) { commit({ ...S, placement: null }); quiz.step = 1; quiz.answers = []; go('#/start'); }
       break;
-    case 'reset':
-      if (confirm('Delete all progress on this device? Export a backup first if you might want it.')) { Store.clear(); S = Store.load(); quiz.step = 0; go('#/start'); }
+    case 'reset': {
+      const msg = Sync.signedIn() ? 'Delete all progress on this device AND in your account? Export a backup first if you might want it.' : 'Delete all progress on this device? Export a backup first if you might want it.';
+      if (confirm(msg)) {
+        Store.clear(); S = Store.load(); quiz.step = 0;
+        if (Sync.signedIn()) Sync.replaceRemote(S).catch((err) => toast(err.message));
+        go('#/start');
+      }
+      break;
+    }
+    case 'google':
+      if (!navigator.onLine) { toast('You are offline. Connect to sign in.'); break; }
+      location.href = Sync.googleSignInUrl();
+      break;
+    case 'send-code': {
+      const email = (document.getElementById('auth-email')?.value || '').trim();
+      auth.email = email;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { auth.error = 'Enter a valid email address.'; render(); break; }
+      auth.busy = true; auth.error = ''; render();
+      Sync.sendCode(email).then(() => { auth.sent = true; }, (err) => { auth.error = err.message; })
+        .finally(() => { auth.busy = false; render(); document.getElementById('auth-code')?.focus(); });
+      break;
+    }
+    case 'verify-code': {
+      const code = (document.getElementById('auth-code')?.value || '').trim();
+      if (!/^\d{6,10}$/.test(code.replace(/\s+/g, ''))) { auth.error = 'Enter the code from the email (numbers only).'; render(); break; }
+      auth.busy = true; auth.error = ''; render();
+      Sync.verifyCode(auth.email, code).then(afterSignIn, (err) => { auth.busy = false; auth.error = err.message; render(); });
+      break;
+    }
+    case 'code-reset': auth.sent = false; auth.error = ''; render(); break;
+    case 'sync-now':
+      el.disabled = true;
+      Sync.syncNow(getS, applyRemote).then((info) => { toast(info && info.status === 'ok' ? 'Synced.' : (info?.message || 'Sync failed.')); render(); });
+      break;
+    case 'sign-out':
+      if (confirm('Sign out? Your progress stays on this device.')) Sync.signOut().then(() => { toast('Signed out.'); render(); });
+      break;
+    case 'delete-account':
+      if (confirm('Delete your account and the progress stored in it? Progress on this device is kept. This cannot be undone.')) {
+        Sync.deleteAccount().then(() => { toast('Account deleted.'); render(); }, (err) => toast(err.message));
+      }
       break;
   }
 });
@@ -586,7 +693,8 @@ $app.addEventListener('input', (e) => {
 
 window.addEventListener('hashchange', render);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
-document.addEventListener('visibilitychange', () => { if (document.hidden) Audio.stop(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) Audio.stop(); else Sync.scheduleSync(getS, applyRemote, 300); });
+window.addEventListener('online', () => Sync.scheduleSync(getS, applyRemote, 300));
 
 // ---------- service worker (offline) with a gentle update prompt
 
@@ -616,6 +724,12 @@ function registerSW() {
     return;
   }
   Store.persist();
-  render();
+  const back = await Sync.captureRedirect().catch(() => null);
+  if (back && back.ok) { render(); await afterSignIn(); }
+  else {
+    if (back && back.error) { auth.error = back.error; location.replace(S.placement ? '#/settings' : '#/signin'); }
+    render();
+    Sync.syncNow(getS, applyRemote);
+  }
   registerSW();
 })();

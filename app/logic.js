@@ -240,7 +240,7 @@ export function finishLesson(state, lesson, outcome, fb, now = Date.now()) {
       const t = s.tempos[k] || { bpm: START_BPM, best: 0 };
       const played = t.bpm;
       // Pass = +5 next time. A pass that felt too hard keeps the same tempo.
-      s.tempos[k] = { ...t, best: Math.max(t.best || 0, played), bpm: hard ? played : played + STEP_BPM, day };
+      s.tempos[k] = { ...t, best: Math.max(t.best || 0, played), bpm: hard ? played : played + STEP_BPM, day, at: now };
     }
     if (hard) advice.push({ kind: 'hardPassed' });
     else if (fb.difficulty === 'easy' && day < TOTAL_DAYS) advice.push({ kind: 'easy', next: day + 1 });
@@ -257,7 +257,7 @@ export function finishLesson(state, lesson, outcome, fb, now = Date.now()) {
       r.slowdowns = (r.slowdowns || 0) + 1;
       for (const k of keys) {
         const t = s.tempos[k] || { bpm: START_BPM, best: 0 };
-        s.tempos[k] = { ...t, bpm: Math.max(MIN_BPM, t.bpm - SLOWER_BPM), day };
+        s.tempos[k] = { ...t, bpm: Math.max(MIN_BPM, t.bpm - SLOWER_BPM), day, at: now };
       }
       advice.push({ kind: 'slower', repeat: r.repeats, of: MAX_REPEATS });
     } else {
@@ -364,4 +364,61 @@ export function importState(text) {
   if (typeof st.tempos !== 'object' || st.tempos === null) throw new Error('The backup is damaged (tempos).');
   if (!Array.isArray(st.sessions)) throw new Error('The backup is damaged (sessions).');
   return migrate(st);
+}
+
+// ---------- cross-device sync: merge two copies of progress
+// Never loses work: sessions are unioned, each day keeps its furthest-along record,
+// each tempo keeps its most recent change. Merging a state with itself returns it unchanged.
+
+const STATUS_RANK = { todo: 0, skipped: 0, in_progress: 1, split: 2, repeat: 2, flagged: 3, passed: 4 };
+
+function pickDay(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const pa = a.attempts || 0, pb = b.attempts || 0;
+  let win = a, lose = b;
+  if (pb > pa || (pb === pa && (STATUS_RANK[b.status] ?? 0) > (STATUS_RANK[a.status] ?? 0))) { win = b; lose = a; }
+  const notes = [...(a.notes || [])];
+  for (const n of b.notes || []) if (!notes.some((m) => m.at === n.at && m.text === n.text)) notes.push(n);
+  notes.sort((x, y) => x.at - y.at);
+  return { ...win, tooHard: !!(a.tooHard || b.tooHard), notes, passedAt: win.passedAt || lose.passedAt };
+}
+
+function pickTempo(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const best = Math.max(a.best || 0, b.best || 0);
+  const newer = (b.at || 0) > (a.at || 0) ? b : (a.at || 0) > (b.at || 0) ? a : (b.bpm > a.bpm ? b : a);
+  return { ...newer, best };
+}
+
+export function mergeStates(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  // A copy that hasn't been set up yet (no placement) never outranks one that has.
+  const newer = !!a.placement !== !!b.placement ? (a.placement ? a : b) : (b.updatedAt || 0) > (a.updatedAt || 0) ? b : a;
+  const out = clone(newer);
+  out.createdAt = Math.min(a.createdAt || Infinity, b.createdAt || Infinity);
+  out.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
+  out.placement = newer.placement || a.placement || b.placement || null;
+  out.refresherDone = !!(a.refresherDone || b.refresherDone);
+  out.moveBackOffered = !!(a.moveBackOffered || b.moveBackOffered);
+  out.lastExport = Math.max(a.lastExport || 0, b.lastExport || 0) || null;
+  out.settings = { ...(a.settings || {}), ...(b.settings || {}), ...(newer.settings || {}) };
+
+  out.days = {};
+  for (const d of new Set([...Object.keys(a.days || {}), ...Object.keys(b.days || {})])) out.days[d] = clone(pickDay((a.days || {})[d], (b.days || {})[d]));
+  out.tempos = {};
+  for (const k of new Set([...Object.keys(a.tempos || {}), ...Object.keys(b.tempos || {})])) out.tempos[k] = clone(pickTempo((a.tempos || {})[k], (b.tempos || {})[k]));
+
+  const seen = new Set();
+  out.sessions = [...(a.sessions || []), ...(b.sessions || [])]
+    .filter((x) => { const key = `${x.day}|${x.at}|${x.outcome}`; if (seen.has(key)) return false; seen.add(key); return true; })
+    .sort((x, y) => x.at - y.at);
+
+  // Today = the newer copy's day, moved past anything the other device finished.
+  let cur = newer.current;
+  if (cur <= TOTAL_DAYS && isDone(dayRec(out, cur))) cur = nextOpenDay(out, cur);
+  out.current = Math.max(1, cur);
+  return out;
 }

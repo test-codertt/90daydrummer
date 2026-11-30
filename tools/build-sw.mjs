@@ -6,7 +6,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const INCLUDE = ['index.html', 'manifest.webmanifest', 'app', 'content', 'icons'];
+const INCLUDE = ['index.html', 'privacy.html', 'manifest.webmanifest', 'app', 'content', 'icons'];
 
 function walk(p) {
   const st = statSync(join(ROOT, p));

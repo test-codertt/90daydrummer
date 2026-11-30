@@ -292,3 +292,58 @@ test('import fills in settings added in later versions', () => {
   const back = L.importState(JSON.stringify(good));
   assert.equal(back.settings.short, false);
 });
+
+// ---------- cross-device merge
+test('merge: a state merged with itself is unchanged', () => {
+  const s = finish(fresh(8), 8, 'passed').state;
+  assert.deepEqual(L.mergeStates(s, structuredClone(s)), s);
+});
+
+test('merge: work done on two devices is all kept', () => {
+  const base = finish(fresh(1), 1, 'passed', {}, T0).state;           // both devices have Day 1
+  const phone = finish(base, 2, 'passed', {}, T0 + DAY).state;        // phone does Day 2
+  let laptop = L.openLesson(base, 2, T0 + DAY + 1000);                // laptop opened Day 2 but didn't finish
+  laptop = L.toggleStep(laptop, 2, 'learn', 0);
+  const m1 = L.mergeStates(phone, laptop), m2 = L.mergeStates(laptop, phone);
+  for (const m of [m1, m2]) {
+    assert.equal(L.dayRec(m, 1).status, 'passed');
+    assert.equal(L.dayRec(m, 2).status, 'passed');
+    assert.equal(m.current, 3);
+    assert.equal(m.sessions.length, 2);
+  }
+});
+
+test('merge: sessions are not duplicated and stay in time order', () => {
+  const a = finish(fresh(1), 1, 'notyet', {}, T0).state;
+  const b = finish(a, 1, 'passed', {}, T0 + DAY).state;
+  const m = L.mergeStates(a, b);
+  assert.deepEqual(m.sessions.map((x) => x.outcome), ['notyet', 'passed']);
+});
+
+test('merge: more attempts wins for a day; too-hard flag and notes are kept from both', () => {
+  let a = finish(fresh(8), 8, 'notyet', { difficulty: 'hard' }, T0).state;
+  let b = finish(fresh(8), 8, 'notyet', { instructions: 'more', note: 'step 2' }, T0 + 5).state;
+  b = finish(b, 8, 'passed', {}, T0 + DAY).state;
+  const m = L.mergeStates(a, b);
+  assert.equal(L.dayRec(m, 8).status, 'passed');
+  assert.ok(L.dayRec(m, 8).tooHard);
+  assert.equal(L.dayRec(m, 8).notes[0].text, 'step 2');
+});
+
+test('merge: each tempo keeps its most recent change, best is the max', () => {
+  const k = 'bar:x';
+  const a = { ...fresh(), tempos: { [k]: { bpm: 80, best: 75, at: T0 } } };
+  const b = { ...fresh(), tempos: { [k]: { bpm: 70, best: 70, at: T0 + DAY } } }; // too hard later: slowed down
+  const m = L.mergeStates(a, b);
+  assert.equal(m.tempos[k].bpm, 70);
+  assert.equal(m.tempos[k].best, 75);
+});
+
+test('merge: a fresh device signing in picks up the existing progress', () => {
+  const blank = L.newState(T0 + 2 * DAY);                    // no placement yet
+  const used = finish(fresh(15), 15, 'passed', {}, T0).state;
+  const m = L.mergeStates(blank, used);
+  assert.equal(m.placement.startDay, 15);
+  assert.equal(m.current, 16);
+  assert.equal(L.dayRec(m, 3).status, 'skipped');
+});

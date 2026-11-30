@@ -8,6 +8,9 @@ A 90-day course that takes a complete beginner (never played an instrument) to r
 ## Status (28 Nov 2026)
 - DONE: 90 lessons written, validated and laid out (`docs/Drum_90_Lessons.pdf`); starter worksheets (`docs/Drum_Starter_Worksheets.pdf`); lesson data (`content/lessons.json`); phone-size notation/diagram SVGs (`content/vis/`); generator scripts (`source/`).
 - LIVE (29 Nov 2026): repo https://github.com/test-codertt/90daydrummer (public, `main`), GitHub Pages at https://test-codertt.github.io/90daydrummer/ . The PWA (all screens, placement quiz, audio, local save, export/import, offline), 30 unit tests, e2e/screenshot script: 158/158 checks pass against the live site (light/dark, 390/1280, offline).
+- ALSO LIVE on Vercel (30 Nov 2026, Tim's request): https://90daydrummer.vercel.app (project `90daydrummer`, Hobby team, auto-deploys every push to `main`). Vercel is now THE link to share; GitHub Pages is a second copy to switch off later (different address = separate on-device progress).
+- SYNC BUILT, SWITCHED OFF (30 Nov 2026, Tim pulled v2 forward): sign in with Google (main button) or an emailed 6-digit code (fallback: iPhone home-screen apps can't reliably finish a Google/link redirect), then progress merges across devices via Supabase. Code: `app/sync.js` (plain fetch, no library), `app/config.js` (URL + publishable key; empty = sync off), `mergeStates` in `app/logic.js`, `supabase/migrations/…_progress.sql` (table + RLS + delete-my-account), `privacy.html`. Tested: 36 unit tests, `tools/sync-e2e.mjs` 32/32 against a fake Supabase with two devices.
+- To switch sync on: Tim sends Supabase Project URL + publishable key; run the migration (Supabase GitHub integration may apply it on push: check, else paste into SQL editor); Tim sets up the Google OAuth client and enables the Google provider, Site URL/redirect URLs = the Vercel address, and adds `{{ .Token }}` to the Magic Link email template. Then put the keys in `app/config.js`, rebuild sw, test against the real project.
 - Now: build order step 5, Tim's one-week phone trial. Then 3-5 beta testers.
 - Waiting on Tim: review of `content/kit_general.json` (general-kit wording is a draft); confirm the "Interpretations" below; content licence choice.
 - Cloud sessions: the "90daydrummer" environment allows test-codertt.github.io so the e2e script can run against the live site.
@@ -15,9 +18,8 @@ A 90-day course that takes a complete beginner (never played an instrument) to r
 - An earlier 6-screen design mock-up exists as a Claude design canvas (Drum Tracker, v2). It predates the feedback box, lesson visuals and inline definitions; use it only for look and screen list.
 
 ## Decisions already made (don't reopen without Tim)
-- **Platform:** progressive web app (PWA), static files, in a public GitHub repo, hosted free on GitHub Pages. Installs to phone and desktop home screen; works offline. No app store. No Claude account needed to use it.
-- **Saving (v1):** progress saved on the device (localStorage/IndexedDB) + Export / Import progress buttons (JSON). No accounts in v1.
-- **v2 (later, only if people use it):** "Sign in with Google" via Firebase or Supabase for cross-device sync. Needs a privacy policy.
+- **Platform:** progressive web app (PWA), static files, in a public GitHub repo, hosted free on Vercel (GitHub Pages copy to retire). Installs to phone and desktop home screen; works offline. No app store. No Claude account needed to use it.
+- **Saving:** progress saved on the device (localStorage) + Export / Import (JSON). Optional account (Google, or emailed code) syncs it across devices via Supabase. The app must keep working fully without an account. Privacy policy: `privacy.html` (contact = GitHub issues; Tim may want his own contact address).
 - **Later options only:** Capacitor for app stores; native/Expo only if MIDI scoring on iPhone is wanted (Web MIDI works on desktop Chrome/Edge, not iPhone Safari: check).
 - **Metronome:** default is the kit's own metronome; app shows the BPM to set. App also plays each bar (tap to hear) with synthesized drum sounds via Web Audio.
 - **Kit-agnostic:** add a "your kit" setting. TD-1 users see Coach-mode and button steps; others get general steps.
@@ -59,7 +61,8 @@ Python 3 + matplotlib. `lessons1/2/3/5/6a/6b.py` build the lesson list (6b is fi
 - Be decisive; short replies; one recommended path.
 
 ## How to prove it works before sharing
-1. Unit tests for progress logic, repeats/skips, feedback rules, placement, export/import.
+0. `node tools/sync-e2e.mjs <url>`: two-device sign-in + sync test against a fake Supabase (must stay green).
+1. Unit tests for progress logic, repeats/skips, feedback rules, placement, export/import, cross-device merge.
 2. `validate.py` passes.
 3. Headless browser (Playwright) screenshots of every screen at 390px and 1280px, light and dark, offline mode.
 4. Tim uses it for a week on his phone (sound, install, feel).
