@@ -34,7 +34,7 @@ A 90-day course that takes a complete beginner (never played an instrument) to r
 - **Middle tab "Lesson":** holds the lesson you were last in (else today's lesson), reopening at its saved block, so you can hop between lesson and course.
 - **Course (home; Today and Plan merged 30 Nov 2026 at Tim's request):** today's lesson card first (Day N, Learn + Play titles, Start / Continue, "Only 30 minutes?", days/tests passed), then the Plan below. `#/today` and `#/plan` both open it.
 - **Lesson:** Learn (steps, visuals, check question with reveal) → Play (notation with tap-to-hear + BPM, steps, pass test, common mistake) → "How did it go?" (3 rows) → Passed / Not yet. Must be resumable after any block.
-- **Plan (on the Course screen):** search box (all 90 lessons; heading matches first, `searchLessons`) + 3 month cards (theme, x/28 passed, progress bar; "This month" badge) → tap = `#/plan/N` with that month's collapsible week cards (back gesture returns) (theme from `WEEK_THEMES`, progress pads, x/7 passed; current week open) → a row per day with its Learn + Play headings and status. Plus lessons marked too hard, best tempos. Tap any day to open it.
+- **Plan (on the Course screen):** magnifying glass in the top bar opens a search box (× closes and clears; all 90 lessons; heading matches first, `searchLessons`) + 3 month cards (theme, x/28 passed, progress bar; "This month" badge) → tap = `#/plan/N` with that month's collapsible week cards (back gesture returns) (theme from `WEEK_THEMES`, progress pads, x/7 passed; current week open) → a row per day with its Learn + Play headings and status. Plus lessons marked too hard, best tempos. Tap any day to open it.
 - **Guide:** how to read the bars, counting chart, sticking, Rhythms 1–10 (playable), rules, how a day runs, sources.
 
 ## Lesson rules the app must implement
@@ -50,7 +50,7 @@ Each vis item: `{cap,kind:'bar'|'read'|'diag',src:'vis/vNNN.svg',aspect,audio?}`
 Definitions are already inlined in brackets at first mention. SVGs are white-background, black ink, sized for ~360–700px width.
 
 ## Content generator (`source/`)
-Python 3 + matplotlib. `lessons1/2/3/5/6a/6b.py` build the lesson list (6b is final). `vis.py` = visuals per day; `nota2.py` = notation renderer; `diagrams.py` = setup/grip/stroke diagrams; `glossary.py` = inline definitions; `validate.py` = consistency check (must print `FAILS: []`); `make_cards2.py` = lessons PDF; `build_assets.py` = app JSON + SVGs (writes into `content/`). Paths are now repo-relative. Crash label in `nota2.py` was wrapped to 3 lines (was clipped); only the 9 crash-landing SVGs were regenerated, the PDFs were not.
+Python 3 + matplotlib. `lessons1/2/3/5/6a/6b.py` build the lesson list (6b is final). `vis.py` = visuals per day; `nota2.py` = notation renderer; `diagrams.py` = setup/grip/stroke diagrams; `glossary.py` = inline definitions; `validate.py` = consistency check (must print `FAILS: []`); `make_cards2.py` = lessons PDF; `build_assets.py` = app JSON + SVGs (writes into `content/`). Paths are now repo-relative. Crash label in `nota2.py` was wrapped to 3 lines (was clipped). The lessons PDF was rebuilt on 30 Nov 2026 with the notation steps below; the Starter Worksheets PDF still says +4 BPM.
 
 ## Quality bar (Tim's standard)
 - Assume zero prior knowledge. Full instructions for every unit, not headings. Theory + practical daily.

@@ -43,6 +43,8 @@ const ICON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M8 5.5v13l11-6.5z"/></svg>',
   stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>',
   lesson: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>', // music note (after Lucide, ISC)
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
 };
@@ -90,9 +92,11 @@ function shell(tab, inner, { header = '' } = {}) {
   <nav class="tabs" aria-label="Main">${t('plan', 'Course', '#/today')}${t('lesson', 'Lesson', `#/lesson/${ld}`)}${t('guide', 'Guide', '#/guide')}</nav>`;
 }
 
-function topbar(title, { back = null, gear = false } = {}) {
+function topbar(title, { back = null, gear = false, search = false } = {}) {
+  const right = (search ? `<button class="icon-btn${planSearchOpen ? ' on' : ''}" data-act="search-toggle" aria-label="Search lessons" aria-expanded="${planSearchOpen}">${ICON.search}</button>` : '')
+    + (gear ? `<a class="icon-btn" href="#/settings" aria-label="Settings">${ICON.gear}</a>` : '');
   return `<header class="top">${back ? `<a class="icon-btn" href="${back}" aria-label="Back">${ICON.back}</a>` : '<span class="brand">DRUM<b>90</b></span>'}
-  <h1 class="top-title">${title}</h1>${gear ? `<a class="icon-btn" href="#/settings" aria-label="Settings">${ICON.gear}</a>` : '<span class="icon-btn ghost"></span>'}</header>`;
+  <h1 class="top-title">${title}</h1><span class="top-right">${right || '<span class="icon-btn ghost"></span>'}</span></header>`;
 }
 
 function statusOf(day) {
@@ -321,9 +325,11 @@ function viewPlan() {
     .sort((a, b) => (b.day || 0) - (a.day || 0));
   const capFor = (k) => { for (const v of VIS.values()) if (L.exerciseKey(v) === k) return v.cap; return 'Exercise'; };
   return shell('plan', `
+    ${planSearchOpen ? `<div class="search">${ICON.search}
+      <input id="plan-q" type="search" placeholder="Search lessons, e.g. paradiddle" value="${esc(planQuery)}" autocomplete="off" enterkeyhint="search" aria-label="Search lessons">
+      <button class="icon-btn sm" data-act="search-toggle" aria-label="Close search">${ICON.close}</button></div>` : ''}
     ${inMonth ? '' : todayCard()}
-    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-      <input id="plan-q" type="search" placeholder="Search lessons, e.g. paradiddle" value="${esc(planQuery)}" autocomplete="off" enterkeyhint="search" aria-label="Search lessons"></label>
+
     <div id="plan-body">${planBody()}</div>
     ${inMonth ? '' : `
     <section class="block"><h2 class="h2">Marked too hard or not passed</h2>
@@ -331,13 +337,14 @@ function viewPlan() {
     </section>
     <section class="block"><h2 class="h2">Best tempos</h2>
       ${tempos.length ? tempoList(tempos.slice(0, 8), capFor) + (tempos.length > 8 ? `<details class="plan-card"><summary>Show all ${tempos.length}</summary>${tempoList(tempos.slice(8), capFor)}</details>` : '') : '<p class="muted small">Pass an exercise to record its tempo.</p>'}
-    </section>`}`, { header: inMonth ? topbar(`Month ${inMonth}`, { back: '#/plan' }) : topbar('Your course', { gear: true }) });
+    </section>`}`, { header: inMonth ? topbar(`Month ${inMonth}`, { back: '#/plan' }) : topbar('Your course', { gear: true, search: true }) });
 }
 
 // Plan: months, then a collapsible card per week (theme + progress), then a row per day with its lesson headings.
 const ROW_STATUS = { passed: 'Passed', flagged: 'Day 86', repeat: 'Repeat', split: 'Part 2', in_progress: 'Started', skipped: 'Skipped' };
 const planOpen = new Set(); // weeks the person opened this session
 let planQuery = '';            // Plan search text
+let planSearchOpen = false;    // search box shown (opened from the magnifying glass)
 
 function currentMonth() { return L.phaseOf(Math.min(Math.max(S.current, 1), 90)).id; }
 
@@ -595,6 +602,13 @@ $app.addEventListener('click', (e) => {
       commit(L.skipTo(S, n));
       go(S.refresherDone ? '#/today' : '#/refresher'); break;
     }
+    case 'search-toggle':
+      planSearchOpen = !planSearchOpen;
+      if (!planSearchOpen) planQuery = '';
+      if (!/^#\/(plan|today)?$/.test(location.hash) && location.hash !== '') { go('#/plan'); break; }
+      render();
+      if (planSearchOpen) document.getElementById('plan-q')?.focus();
+      break;
     case 'refresher-done': commit({ ...S, refresherDone: true, refresherSeen: true }); go('#/today'); break;
     case 'start': e.preventDefault(); startDay(Number(el.dataset.day)); break;
     case 'block': setBlock(el.dataset.b); break;
@@ -687,19 +701,24 @@ window.addEventListener('online', () => Sync.scheduleSync(getS, applyRemote, 300
 function registerSW() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   navigator.serviceWorker.register('sw.js').then((reg) => {
-    const ask = (w) => {
+    // Look for a new version every time the app is opened or brought back.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => { /* offline support unavailable */ });
+  // A new version has taken over. Reload now if the app isn't in use; otherwise the next time it's reopened.
+  // Progress (including where you are in a lesson) is saved continuously, so nothing is lost.
+  let pending = false, reloaded = false;
+  const reload = () => { if (!reloaded) { reloaded = true; location.reload(); } };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!navigator.serviceWorker.controller) return;
+    if (document.hidden) reload();
+    else {
+      pending = true;
       const bar = document.getElementById('update');
       bar.hidden = false;
-      bar.querySelector('button').onclick = () => w.postMessage('skipWaiting');
-    };
-    if (reg.waiting && navigator.serviceWorker.controller) ask(reg.waiting);
-    reg.addEventListener('updatefound', () => {
-      const w = reg.installing;
-      w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ask(w); });
-    });
-  }).catch(() => { /* offline support unavailable */ });
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+      bar.querySelector('button').onclick = reload;
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (pending && !document.hidden) reload(); });
 }
 
 // ---------- boot

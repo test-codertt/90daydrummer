@@ -465,3 +465,18 @@ ADD={  # day: (extra learn lines, extra play lines)
 for c in L:
     if c["day"] in ADD:
         a,b=ADD[c["day"]]; c["learn"]=c["learn"]+a; c["play"]=c["play"]+b
+
+# Notation symbols taught just in time (30 Nov 2026): every mark in the Guide's notation key is
+# introduced in a lesson on (or before) the first day it appears in that day's notation.
+# (day, insert-at index in learn[], text). Positions match nota2.POS.
+NOTATION = [
+    (5, 3, "Letters under the notes are the sticking: R = right hand (blue), L = left hand (orange)."),
+    (9, 5, "On the sheet, the hi-hat foot is an x below the bottom line of the staff."),
+    (10, 3, "On the sheet, the crash is an x on a short extra line above the staff, higher than the hi-hat x."),
+    (11, 3, "On the staff, the toms sit around the snare: Tom 1 in the top space, Tom 2 on the 4th line up, and the floor tom in the 2nd space (below the snare)."),
+    (20, 1, "On the sheet, the ride is an x on the top line; the hi-hat x sits just above it."),
+]
+for c in L:
+    for d, i, t in NOTATION:
+        if c["day"] == d and t not in c["learn"]:
+            c["learn"].insert(i, t)

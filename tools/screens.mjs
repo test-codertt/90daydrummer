@@ -130,7 +130,8 @@ async function run(theme) {
     await page.goto(BASE + '#/today'); await page.reload();
     await page.waitForSelector('.hero');
     await shot('11-today-midcourse');
-    await page.goto(BASE + '#/plan'); await page.waitForSelector('#plan-q');
+    await page.goto(BASE + '#/plan'); await page.waitForSelector('.hero');
+    ok(`${tag}: search hidden until the magnifying glass is tapped`, await page.locator('#plan-q').count() === 0);
     ok(`${tag}: course screen leads with today's lesson`, (await page.textContent('.hero .eyebrow')).includes('Day 19'));
     ok(`${tag}: lesson tab skips a finished lesson and shows today's`, (await page.getAttribute('.tabs .tab:nth-child(2)', 'href')) === '#/lesson/19');
     ok(`${tag}: plan lists flagged Day 15`, (await page.textContent('.links')).includes('Day 15'));
@@ -144,13 +145,17 @@ async function run(theme) {
     ok(`${tag}: back returns to the month cards`, await page.locator('a.monthcard').count() === 3);
     await page.goto(BASE + '#/plan/3'); await page.waitForSelector('details.weekcard');
     ok(`${tag}: month 3 shows weeks 9-13`, await page.locator('details.weekcard').count() === 5);
-    await page.goto(BASE + '#/plan'); await page.waitForSelector('#plan-q');
+    await page.goto(BASE + '#/plan'); await page.waitForSelector('.hero');
+    await page.click('[data-act=search-toggle]');
+    ok(`${tag}: magnifying glass opens search with the cursor in it`, await page.evaluate(() => document.activeElement && document.activeElement.id === 'plan-q'));
     await page.fill('#plan-q', 'paradiddle');
     await page.waitForSelector('.results');
     ok(`${tag}: search finds Day 26 first`, (await page.locator('#plan-body .dayrow').first().textContent()).includes('Day 26'));
     await shot('12b-plan-search');
     await page.fill('#plan-q', '');
     ok(`${tag}: clearing search brings the months back`, await page.locator('a.monthcard').count() === 3);
+    await page.click('.search [data-act=search-toggle]');
+    ok(`${tag}: × closes the search box`, await page.locator('#plan-q').count() === 0);
     await page.goto(BASE + '#/guide'); await page.waitForSelector('.menu');
     await shot('13-guide');
     for (const id of ['read', 'count', 'sticking', 'rhythms', 'rules', 'day', 'sources']) {

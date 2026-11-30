@@ -126,7 +126,7 @@ def intro(pdf):
         "You can stop after any block and pick up later. Take a 5-minute break every 25–30 minutes."]),
      ("How to read the drawn bars on each card",[
         "Time runs left to right. Height on the 5 lines tells you which drum. x above the lines = hi-hat; x on the top line = ride;",
-        "x with a short line above = crash; dot in the middle = snare; dot at the bottom = kick; x below the lines = hi-hat foot.",
+        "x on a short extra line above = crash; dot in the middle = snare; dot at the bottom = kick; x below the lines = hi-hat foot.",
         "Numbers under the notes are what you say out loud. Blue R = right hand, orange L = left hand.",
         "o above = open hi-hat. > above = accent (louder). (Brackets) = ghost note (very soft). Small note before = flam.",
         "Squiggle or small flag on the middle line = rest (silence). Two dots + thick line at the end = repeat the bar.",

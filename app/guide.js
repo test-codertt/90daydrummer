@@ -9,8 +9,9 @@ export const GUIDE = [
       ['vis', 'vis/v019.svg', 'Worked example: Rhythm 1. Tap to hear it.'],
       ['list', [
         'x above the lines = hi-hat (right hand).',
-        'x on the top line = ride. x with a short line above = crash.',
+        'x on the top line = ride. x on a short extra line above the staff = crash.',
         'Dot in the middle (3rd space) = snare (left hand).',
+        'Toms sit around the snare: Tom 1 in the top space, Tom 2 on the 4th line, floor tom in the 2nd space.',
         'Dot at the bottom = kick (right foot).',
         'x below the lines = hi-hat foot (left foot).',
         'A line joining notes (a beam) = eighth notes: two per beat, evenly spaced.',

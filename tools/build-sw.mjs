@@ -25,7 +25,8 @@ const CACHE = 'drum90-' + VERSION;
 const FILES = ${JSON.stringify(['./', ...files], null, 1)};
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  // New versions take over as soon as they're cached; the page reloads at a safe moment (see app/main.js).
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
