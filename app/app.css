@@ -358,3 +358,6 @@ a.weekcard:hover { border-color: var(--accent); }
 .monthcard .bar { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 10px; overflow: hidden; }
 .monthcard .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
 .block.month .h1 { margin-top: 2px; }
+
+.tally { margin: 14px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+.hero + .search { margin-top: 18px; }

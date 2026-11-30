@@ -73,7 +73,8 @@ async function run(theme) {
     await click('[data-act=refresher-done]');
     await page.waitForSelector('.hero');
     ok(`${tag}: Day 15 on Today`, (await page.textContent('.hero .eyebrow')).includes('15'));
-    ok(`${tag}: days 1-14 skipped`, await page.locator('.pad.skipped').count() === 14);
+    ok(`${tag}: days 1-14 skipped`, await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('drum90.progress.v1')); return [...Array(14)].every((_, i) => s.days[i + 1]?.status === 'skipped'); }));
+    ok(`${tag}: two tabs (Course, Guide)`, await page.locator('.tabs .tab').count() === 2);
     await shot('06-today-first');
 
     // ---- one full lesson: learn -> play -> check-in -> result, with a reload in the middle (resume)
@@ -115,7 +116,8 @@ async function run(theme) {
     await page.goto(BASE + '#/today'); await page.reload();
     await page.waitForSelector('.hero');
     await shot('11-today-midcourse');
-    await page.goto(BASE + '#/plan'); await page.waitForSelector('.stats');
+    await page.goto(BASE + '#/plan'); await page.waitForSelector('#plan-q');
+    ok(`${tag}: course screen leads with today's lesson`, (await page.textContent('.hero .eyebrow')).includes('Day 19'));
     ok(`${tag}: plan lists flagged Day 15`, (await page.textContent('.links')).includes('Day 15'));
     ok(`${tag}: plan opens on 3 month cards`, await page.locator('a.monthcard').count() === 3 && await page.locator('details.weekcard').count() === 0);
     await shot('12-plan');

@@ -115,7 +115,7 @@ for (const theme of ['light', 'dark']) {
   await B.page.click('[data-act=google]');
   await B.page.waitForSelector('.hero');
   ok(`${theme}: new device picks up progress (Today = Day 16)`, (await B.page.textContent('.hero .eyebrow')).includes('16'));
-  ok(`${theme}: new device has Day 15 passed`, await B.page.locator('.pad.passed', { hasText: '15' }).count() === 1);
+  ok(`${theme}: new device has Day 15 passed`, await B.page.evaluate(() => JSON.parse(localStorage.getItem('drum90.progress.v1')).days['15']?.status === 'passed'));
   await B.page.shot('04-laptop-after-signin');
 
   // ---- Laptop passes Day 16 -> phone sees it after "Sync now"

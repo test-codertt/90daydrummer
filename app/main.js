@@ -73,9 +73,10 @@ function lesson(day) {
 // ---------- shared pieces
 
 function shell(tab, inner, { header = '' } = {}) {
+  if (tab === 'today') tab = 'plan';
   const t = (id, label, href) => `<a href="${href}" class="tab${tab === id ? ' on' : ''}" ${tab === id ? 'aria-current="page"' : ''}>${ICON[id]}<span>${label}</span></a>`;
   return `${header}<main class="page" id="main" tabindex="-1">${inner}</main>
-  <nav class="tabs" aria-label="Main">${t('today', 'Today', '#/today')}${t('plan', 'Plan', '#/plan')}${t('guide', 'Guide', '#/guide')}</nav>`;
+  <nav class="tabs" aria-label="Main">${t('plan', 'Course', '#/today')}${t('guide', 'Guide', '#/guide')}</nav>`;
 }
 
 function topbar(title, { back = null, gear = false } = {}) {
@@ -90,18 +91,6 @@ function statusOf(day) {
 }
 
 const STATUS_TEXT = { todo: 'not started', passed: 'passed', flagged: 'moved on, flagged for Day 86', repeat: 'repeat', split: 'part 2 to do', in_progress: 'in progress', skipped: 'skipped' };
-
-function pads(from = 1, to = 90, compact = false) {
-  let out = `<div class="pads${compact ? ' compact' : ''}">`;
-  for (let d = from; d <= to; d++) {
-    const l = DATA.lessons[d - 1];
-    const r = L.dayRec(S, d);
-    const st = statusOf(d);
-    const label = `Day ${d}, ${l.type === 'Full' ? 'full' : l.type.toLowerCase()} day, ${STATUS_TEXT[r.status] || r.status}${st.startsWith('current') ? ', today' : ''}`;
-    out += `<a class="pad t-${l.type.toLowerCase()} ${st}${r.tooHard ? ' hard' : ''}" href="#/lesson/${d}" aria-label="${label}"><span class="led"></span><span class="n">${d}</span></a>`;
-  }
-  return out + '</div>';
-}
 
 function figure(v, i, { bpm = null, playable = true } = {}) {
   if (!v) return '';
@@ -170,11 +159,13 @@ function viewRefresher() {
 
 // ---------- Today
 
-function viewToday() {
+// Today's lesson card: the first thing on the Course screen.
+function todayCard() {
+  const sm = L.summary(S, DATA.lessons);
+  const tally = `<p class="tally">${sm.passed} day${sm.passed === 1 ? '' : 's'} passed · ${sm.testsPassed}/${sm.tests} tests passed</p>`;
   if (L.isComplete(S)) {
-    return shell('today', `<section class="hero done"><p class="eyebrow">Day 90 of 90</p><h1 class="display">You did it.</h1>
-      <p class="lead">All 90 days complete. Compare your Day 7 and Day 90 videos, then book that exam.</p>
-      <a class="btn primary big" href="#/plan">See your plan</a></section>${pads(1, 90, true)}`, { header: topbar('Today', { gear: true }) });
+    return `<section class="hero done"><p class="eyebrow">Day 90 of 90</p><h1 class="display">You did it.</h1>
+      <p class="lead">All 90 days complete. Compare your Day 7 and Day 90 videos, then book that exam.</p>${tally}</section>`;
   }
   const d = S.current, l = lesson(d), r = L.dayRec(S, d);
   const plan = L.dayPlan(d, l.type, S.settings.short);
@@ -182,25 +173,20 @@ function viewToday() {
   const done = L.doneToday(S) && !inProg;
   const tag = L.dayLabel(r);
   const typeName = { Full: 'Full day', Light: 'Review day', Test: 'Test day' }[l.type];
-  const refresher = !S.refresherDone;
   const short = S.settings.short;
-  return shell('today', `
-    <section class="hero">
-      <p class="eyebrow">Day <b>${d}</b> of 90${tag ? ` · <span class="tag">${tag}</span>` : ''}</p>
+  return `<section class="hero">
+      <p class="eyebrow">Today · Day <b>${d}</b> of 90${tag ? ` · <span class="tag">${tag}</span>` : ''}</p>
       <div class="meta"><span class="chip t-${l.type.toLowerCase()}">${typeName}</span><span class="chip">${plan.minutes} min</span></div>
       <div class="titles">
         <p class="label">Learn</p><p class="title">${esc(l.learn_title)}</p>
         <p class="label">Play</p><p class="title">${esc(l.play_title)}</p>
       </div>
       ${done ? `<p class="done-note">${ICON.check} Done for today. Rest is part of practice.</p>` : ''}
-      ${refresher ? '<a class="btn primary big" href="#/refresher">Start with the 5-minute refresher</a>'
+      ${!S.refresherDone ? '<a class="btn primary big" href="#/refresher">Start with the 5-minute refresher</a>'
         : `<button class="btn ${done ? 'secondary' : 'primary'} big" data-act="start" data-day="${d}">${inProg ? `Continue (${r.block === 'learn' ? 'Learn' : r.block === 'play' ? 'Play' : 'Check-in'})` : done ? `Start Day ${d} early` : 'Start'}</button>`}
       <label class="switch"><input type="checkbox" data-act="short" ${short ? 'checked' : ''}><span class="track"></span><span>Only 30 minutes?<small>${short ? 'Warm-up 5 · Learn 10 · Play 10 · Log 5' : 'Use the short version of today'}</small></span></label>
-    </section>
-    <section class="block">
-      <div class="row-head"><h2 class="h2">Your 90 days</h2><a class="link" href="#/plan">Plan ${ICON.chev}</a></div>
-      ${pads(1, 90, true)}
-    </section>`, { header: topbar('Today', { gear: true }) });
+      ${tally}
+    </section>`;
 }
 
 // ---------- Lesson
@@ -307,7 +293,7 @@ function resultBlock(l, r) {
       ${adv ? adv.map((a) => `<div class="advice">${msg[a.kind] ? msg[a.kind](a) : ''}</div>`).join('') : `<p class="muted">${passed ? 'You passed this lesson.' : 'Saved.'}</p>`}
     </section>
     ${next ? `<section class="card"><p class="label">Next: Day ${S.current}</p><p class="strong">${esc(next.learn_title)}</p></section>` : ''}
-    <a class="btn primary big" href="#/today">Back to Today</a>
+    <a class="btn primary big" href="#/today">Back to your course</a>
     <button class="btn quiet" data-act="block" data-b="learn">Go through this lesson again</button>`;
 }
 
@@ -320,11 +306,7 @@ function viewPlan() {
     .sort((a, b) => (b.day || 0) - (a.day || 0));
   const capFor = (k) => { for (const v of VIS.values()) if (L.exerciseKey(v) === k) return v.cap; return 'Exercise'; };
   return shell('plan', `
-    <div class="stats">
-      <div><b>${sm.passed}</b><span>days passed</span></div>
-      <div><b>${sm.testsPassed}/${sm.tests}</b><span>tests passed</span></div>
-      <div><b>${Math.min(S.current, 90)}</b><span>today</span></div>
-    </div>
+    ${inMonth ? '' : todayCard()}
     <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <input id="plan-q" type="search" placeholder="Search lessons, e.g. paradiddle" value="${esc(planQuery)}" autocomplete="off" enterkeyhint="search" aria-label="Search lessons"></label>
     <div id="plan-body">${planBody()}</div>
@@ -334,7 +316,7 @@ function viewPlan() {
     </section>
     <section class="block"><h2 class="h2">Best tempos</h2>
       ${tempos.length ? tempoList(tempos.slice(0, 8), capFor) + (tempos.length > 8 ? `<details class="plan-card"><summary>Show all ${tempos.length}</summary>${tempoList(tempos.slice(8), capFor)}</details>` : '') : '<p class="muted small">Pass an exercise to record its tempo.</p>'}
-    </section>`}`, { header: inMonth ? topbar(`Month ${inMonth}`, { back: '#/plan' }) : topbar('Plan', { gear: true }) });
+    </section>`}`, { header: inMonth ? topbar(`Month ${inMonth}`, { back: '#/plan' }) : topbar('Your course', { gear: true }) });
 }
 
 // Plan: months, then a collapsible card per week (theme + progress), then a row per day with its lesson headings.
@@ -509,7 +491,7 @@ function viewSettings() {
 }
 
 function viewNotFound() {
-  return shell('', '<h1 class="h1">Not found</h1><a class="btn primary" href="#/today">Go to Today</a>', { header: topbar('Drum 90', { back: '#/today' }) });
+  return shell('', '<h1 class="h1">Not found</h1><a class="btn primary" href="#/today">Go to your course</a>', { header: topbar('Drum 90', { back: '#/today' }) });
 }
 
 // ---------- router
@@ -524,7 +506,7 @@ function render() {
   if (needsOnboarding() && route !== 'start' && route !== 'signin') { location.replace('#/start'); return; }
   let html;
   if (route === 'start') html = viewStart();
-  else if (route === 'today') html = viewToday();
+  else if (route === 'today') html = viewPlan();
   else if (route === 'lesson') html = viewLesson(Number(parts[1]));
   else if (route === 'plan') html = viewPlan();
   else if (route === 'guide') html = viewGuide(parts[1]);

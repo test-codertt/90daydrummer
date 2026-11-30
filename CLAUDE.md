@@ -30,10 +30,10 @@ A 90-day course that takes a complete beginner (never played an instrument) to r
 - **No placement quiz** (removed 30 Nov 2026 by Tim: it only picked a start day). Everyone starts at Day 1 after choosing their kit. Any lesson ahead of Today offers "Start the course from Day N" (`skipTo`): earlier untouched days become "skipped" (never deleted, always openable). Skipping past Day 2 without having done Days 1-2 gives the 5-minute setup/grip/safety refresher once. Two "too hard" ticks in the first week after a skip → suggest moving back a stage.
 - **No Export/Import and no backup nudges** (Tim, 30 Nov 2026: if people don't sign in, they don't need a backup). Settings simply offers "Sign in with Google to sync your progress across devices".
 
-## App screens (minimal, uncluttered: one job per screen, 3 tabs)
-- **Today:** day N of 90, today's Learn + Play titles, one primary "Start / Continue" button, "Only 30 minutes?" option. Progress shown as a 90-pad grid (drum-machine step-sequencer idea).
+## App screens (minimal, uncluttered: 2 tabs, Course + Guide)
+- **Course (home; Today and Plan merged 30 Nov 2026 at Tim's request):** today's lesson card first (Day N, Learn + Play titles, Start / Continue, "Only 30 minutes?", days/tests passed), then the Plan below. `#/today` and `#/plan` both open it.
 - **Lesson:** Learn (steps, visuals, check question with reveal) → Play (notation with tap-to-hear + BPM, steps, pass test, common mistake) → "How did it go?" (3 rows) → Passed / Not yet. Must be resumable after any block.
-- **Plan:** search box (all 90 lessons; heading matches first, `searchLessons`) + 3 month cards (theme, x/28 passed, progress bar; "This month" badge) → tap = `#/plan/N` with that month's collapsible week cards (back gesture returns) (theme from `WEEK_THEMES`, progress pads, x/7 passed; current week open) → a row per day with its Learn + Play headings and status. Plus tests passed, lessons marked too hard, best tempos. Tap any day to open it.
+- **Plan (on the Course screen):** search box (all 90 lessons; heading matches first, `searchLessons`) + 3 month cards (theme, x/28 passed, progress bar; "This month" badge) → tap = `#/plan/N` with that month's collapsible week cards (back gesture returns) (theme from `WEEK_THEMES`, progress pads, x/7 passed; current week open) → a row per day with its Learn + Play headings and status. Plus lessons marked too hard, best tempos. Tap any day to open it.
 - **Guide:** how to read the bars, counting chart, sticking, Rhythms 1–10 (playable), rules, how a day runs, sources.
 
 ## Lesson rules the app must implement
