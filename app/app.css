@@ -380,3 +380,6 @@ a.weekcard:hover { border-color: var(--accent); }
 .icon-btn.sm { width: 36px; height: 36px; }
 .icon-btn.sm svg { width: 20px; height: 20px; }
 .search { padding-right: 4px; }
+
+.bar.month-bar { display: block; height: 8px; border-radius: 4px; background: var(--surface-2); margin: 10px 0 4px; overflow: hidden; }
+.bar.month-bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }

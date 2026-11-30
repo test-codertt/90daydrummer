@@ -373,8 +373,12 @@ function planBody() {
   const m = planRouteMonth();
   if (!m) return monthCards();
   const p = L.PHASES[m - 1];
+  let passed = 0;
+  for (let d = p.from; d <= p.to; d++) if (L.dayRec(S, d).status === 'passed') passed++;
+  const total = p.to - p.from + 1;
   return `<section class="block month"><p class="eyebrow">Month ${m}</p><h2 class="h1">${p.title.replace(/^Month \d+: /, '')}</h2>
-      <p class="muted small">Days ${p.from}–${p.to}</p>
+      <p class="muted small">Days ${p.from}–${p.to} · ${passed}/${total} passed</p>
+      <span class="bar month-bar" role="progressbar" aria-label="Month ${m} progress" aria-valuenow="${passed}" aria-valuemin="0" aria-valuemax="${total}"><i style="width:${Math.round((100 * passed) / total)}%"></i></span>
       <div class="weeks">${weekCards(p)}</div></section>`;
 }
 
@@ -706,10 +710,12 @@ function registerSW() {
   }).catch(() => { /* offline support unavailable */ });
   // A new version has taken over. Reload now if the app isn't in use; otherwise the next time it's reopened.
   // Progress (including where you are in a lesson) is saved continuously, so nothing is lost.
+  // Only a page that was already running an earlier version needs updating (not a first visit).
+  const hadVersion = !!navigator.serviceWorker.controller;
   let pending = false, reloaded = false;
   const reload = () => { if (!reloaded) { reloaded = true; location.reload(); } };
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!navigator.serviceWorker.controller) return;
+    if (!hadVersion || !navigator.serviceWorker.controller) return;
     if (document.hidden) reload();
     else {
       pending = true;

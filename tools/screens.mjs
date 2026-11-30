@@ -51,7 +51,8 @@ async function run(theme) {
       try { await page.screenshot({ path: file, fullPage: true, timeout: 60000 }); }
       catch { await page.waitForTimeout(2000); await page.screenshot({ path: file, fullPage: true, timeout: 60000 }); }
     };
-    const click = (sel) => page.locator(sel).first().click();
+    // Like a person: bring the button to the middle of the screen (clear of the tab bar), then tap it.
+    const click = async (sel) => { const l = page.locator(sel).first(); await l.evaluate((el) => el.scrollIntoView({ block: 'center' })); await l.click(); };
 
     // ---- onboarding through the real UI
     await page.goto(BASE);
@@ -139,6 +140,8 @@ async function run(theme) {
     await shot('12-plan');
     await page.click('a.monthcard[href="#/plan/1"]');
     await page.waitForSelector('details.weekcard');
+    ok(`${tag}: month view has a progress bar (11/28)`, (await page.getAttribute('.month-bar', 'aria-valuenow')) === '11');
+    ok(`${tag}: no update bar on a normal visit`, await page.locator('#update:not([hidden])').count() === 0);
     ok(`${tag}: month 1 shows its 4 weeks, current week open`, await page.locator('details.weekcard').count() === 4 && await page.locator('details.weekcard[open]').count() === 1);
     await shot('12a-plan-month');
     await page.goBack(); await page.waitForSelector('a.monthcard');
