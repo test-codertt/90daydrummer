@@ -18,6 +18,7 @@ A 90-day course that takes a complete beginner (never played an instrument) to r
 - An earlier 6-screen design mock-up exists as a Claude design canvas (Drum Tracker, v2). It predates the feedback box, lesson visuals and inline definitions; use it only for look and screen list.
 
 ## Working rules from Tim (apply to every session)
+- Read and follow `docs/tim-preferences.md` (Tim's design, layout, content and working preferences from this build).
 - Only give steps, settings or click-paths for outside services (Supabase, Google Cloud, Vercel, GitHub, etc.) after verifying they are current: check the service's live docs or test it. If it can't be verified, say "unverified" plainly and how to confirm; never present it as fact. (30 Nov 2026: Supabase email templates turned out to be locked without custom SMTP; the earlier instruction was wrong.)
 - Never suggest email-link (magic link) sign-in. Default to Google sign-in only, unless Tim asks for something else.
 
