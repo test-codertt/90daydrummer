@@ -163,7 +163,7 @@ function viewRefresher() {
     <p class="eyebrow">5-minute refresher</p>
     <h1 class="h1">Setup, grip and safety</h1>
     <p class="muted">You skipped Days 1–2. Check these before Day ${start}.</p>
-    ${REFRESHER.map((sec, si) => `<section class="block"><h2 class="h2">${sec.title}</h2>${sec.vis ? figure(VIS.get(sec.vis), 'r' + si, { playable: false }) : ''}<ul class="bullets">${sec.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}
+    ${REFRESHER.map((sec, si) => `<section class="block"><h2 class="h2">${sec.title}</h2>${sec.vis && shown(VIS.get(sec.vis)) ? figure(VIS.get(sec.vis), 'r' + si, { playable: false }) : ''}<ul class="bullets">${sec.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}
     <button class="btn primary big" data-act="refresher-done">Done: go to Day ${start}</button>
     <p class="muted small center">Want the full version? <a href="#/lesson/1">Day 1</a> and <a href="#/lesson/2">Day 2</a> are always open.</p>`, { header: topbar('Refresher', { back: '#/today' }) });
 }
@@ -204,10 +204,15 @@ function todayCard() {
 
 // A lesson = two stages (Theory, Practical), each a row of slides you move through with the arrows.
 // The check-in survey pops up when you finish the last Practical slide.
+// Drawn diagrams (kit layout, posture, grip, pedals...) are hidden until proper images replace them (Tim, 30 Nov 2026).
+// Music notation bars always show. Set to true to bring the diagrams back.
+const SHOW_DIAGRAMS = false;
+const shown = (v) => v && (SHOW_DIAGRAMS || v.kind !== 'diag');
+
 function sectionsFor(l, part) {
   const authored = SEC[l.day] && SEC[l.day][part];
-  if (authored) return authored.map((x) => ({ title: x.title, outcome: x.outcome, points: x.steps.map((i) => l[part][i]), vis: (x.vis || []).map((i) => (l.vis[part] || [])[i]) }));
-  return [{ title: part === 'learn' ? l.learn_title : l.play_title, outcome: null, points: l[part], vis: l.vis[part] || [] }];
+  if (authored) return authored.map((x) => ({ title: x.title, outcome: x.outcome, points: x.steps.map((i) => l[part][i]), vis: (x.vis || []).map((i) => (l.vis[part] || [])[i]).filter(shown) }));
+  return [{ title: part === 'learn' ? l.learn_title : l.play_title, outcome: null, points: l[part], vis: (l.vis[part] || []).filter(shown) }];
 }
 
 function lessonSlides(l) {

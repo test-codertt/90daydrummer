@@ -94,6 +94,7 @@ async function run(theme) {
     await shot('07-lesson-theory');
     await page.click(next);
     ok(`${tag}: a theory section has a heading`, (await page.textContent('.slide .eyebrow')).includes('Theory · 1 of'));
+    ok(`${tag}: drawn diagrams hidden for now (Day 15 stick heights)`, await page.locator('.vis.diag').count() === 0);
     await nextUntil('[data-act=reveal]');
     await click('[data-act=reveal]');
     ok(`${tag}: check answer revealed`, await page.locator('.check-q .answer').count() === 1);

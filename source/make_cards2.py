@@ -50,12 +50,15 @@ def plan_line(c):
     parts=[f"Theory {th} min"]+([f"Warm-up {wu} min"] if wu else [])+[f"Practical {m-th-wu} min"]
     return f"Today's plan ({m} min): "+"  ·  ".join(parts)+"  ·  then the check-in."
 
+SHOW_DIAGRAMS=False  # drawn diagrams hidden until proper images replace them (Tim, 30 Nov 2026); notation always shows
+
 def vis_rows(c,part,idxs):
     # Visual rows for a section: items from vis.py rows, kept side by side when they share a row.
     rows=V.get(c["day"],{}).get(part,[]); flat=[(ri,it) for ri,row in enumerate(rows) for it in row]
     out=[]; cur=None; buf=[]
     for i in idxs:
         ri,it=flat[i]
+        if it[1]=="diag" and not SHOW_DIAGRAMS: continue
         if cur is not None and ri!=cur: out.append(buf); buf=[]
         cur=ri; buf.append(it)
     if buf: out.append(buf)
