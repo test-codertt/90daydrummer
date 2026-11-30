@@ -17,6 +17,10 @@ A 90-day course that takes a complete beginner (never played an instrument) to r
 - After ANY change to app/ or content/: run `node tools/build-sw.mjs` or installed copies won't update.
 - An earlier 6-screen design mock-up exists as a Claude design canvas (Drum Tracker, v2). It predates the feedback box, lesson visuals and inline definitions; use it only for look and screen list.
 
+## Working rules from Tim (apply to every session)
+- Only give steps, settings or click-paths for outside services (Supabase, Google Cloud, Vercel, GitHub, etc.) after verifying they are current: check the service's live docs or test it. If it can't be verified, say "unverified" plainly and how to confirm; never present it as fact. (30 Nov 2026: Supabase email templates turned out to be locked without custom SMTP; the earlier instruction was wrong.)
+- Never suggest email-link (magic link) sign-in. Default to Google sign-in only, unless Tim asks for something else.
+
 ## Decisions already made (don't reopen without Tim)
 - **Platform:** progressive web app (PWA), static files, in a public GitHub repo, hosted free on Vercel (GitHub Pages copy to retire). Installs to phone and desktop home screen; works offline. No app store. No Claude account needed to use it.
 - **Saving:** progress saved on the device (localStorage) + Export / Import (JSON). Optional Google account syncs it across devices via Supabase. The app must keep working fully without an account. Privacy policy: `privacy.html` (contact = GitHub issues; Tim may want his own contact address).
