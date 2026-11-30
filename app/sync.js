@@ -2,7 +2,7 @@
 // Plain fetch calls to Supabase's Auth and REST APIs: no library, nothing extra to cache.
 import * as CFG from './config.js';
 const { SUPABASE_URL, SUPABASE_KEY } = CFG;
-export const EMAIL_MODE = CFG.EMAIL_MODE === 'code' ? 'code' : 'link';
+export const EMAIL_MODE = ['code', 'link'].includes(CFG.EMAIL_MODE) ? CFG.EMAIL_MODE : 'off';
 import { mergeStates } from './logic.js';
 
 const AUTH_KEY = 'drum90.auth.v1';
