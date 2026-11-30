@@ -424,10 +424,13 @@ const G_LOGO = '<svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill
 function signInBlock() {
   return `<div class="signin">
     <button class="btn google big" data-act="google">${G_LOGO}<span>Continue with Google</span></button>
-    <details class="code-signin" ${auth.sent || auth.email ? 'open' : ''}><summary>Or sign in with a code sent to your email</summary>
+    <details class="code-signin" ${auth.sent || auth.email ? 'open' : ''}><summary>Or sign in with ${Sync.EMAIL_MODE === 'code' ? 'a code' : 'a link'} sent to your email</summary>
       ${!auth.sent
         ? `<label class="field"><span>Email</span><input id="auth-email" type="email" autocomplete="email" inputmode="email" value="${esc(auth.email)}" placeholder="you@example.com"></label>
-           <button class="btn secondary" data-act="send-code" ${auth.busy ? 'disabled' : ''}>Send me a code</button>`
+           <button class="btn secondary" data-act="send-code" ${auth.busy ? 'disabled' : ''}>Send me ${Sync.EMAIL_MODE === 'code' ? 'a code' : 'a sign-in link'}</button>`
+        : Sync.EMAIL_MODE === 'link'
+        ? `<p class="muted small">We sent a sign-in link to <b>${esc(auth.email)}</b>. Open it on this device; it can take a minute, so check spam too.</p>
+           <button class="btn quiet" data-act="code-reset">Use another email</button>`
         : `<p class="muted small">We sent a code to <b>${esc(auth.email)}</b>. It can take a minute; check spam too.</p>
            <label class="field"><span>Code</span><input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
            <div class="two"><button class="btn primary" data-act="verify-code" ${auth.busy ? 'disabled' : ''}>Sign in</button><button class="btn quiet" data-act="code-reset">Use another email</button></div>`}

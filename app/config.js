@@ -4,3 +4,7 @@
 // NEVER put the secret / service_role key here.
 export const SUPABASE_URL = '';
 export const SUPABASE_KEY = ''; // the publishable (anon) key
+// 'link' = Supabase's default email with a sign-in link (works without custom SMTP).
+// 'code' = a 6-digit code typed into the app (best for iPhone home-screen installs). Needs custom SMTP
+//          so the Magic Link email template can include {{ .Token }}.
+export const EMAIL_MODE = 'link';

@@ -54,7 +54,7 @@ const ok = (name, cond) => { checks.push([name, !!cond]); if (!cond) console.log
 
 async function device(browser, name, theme = 'light') {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, serviceWorkers: 'block' });
-  await ctx.route('**/app/config.js', (r) => r.fulfill({ status: 200, headers: { 'content-type': 'text/javascript' }, body: `export const SUPABASE_URL='${MOCK}';export const SUPABASE_KEY='sb_publishable_test';` }));
+  await ctx.route('**/app/config.js', (r) => r.fulfill({ status: 200, headers: { 'content-type': 'text/javascript' }, body: `export const SUPABASE_URL='${MOCK}';export const SUPABASE_KEY='sb_publishable_test';export const EMAIL_MODE='code';` }));
   await ctx.route(MOCK + '/**', fake);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${name} pageerror: ${e.message}`));

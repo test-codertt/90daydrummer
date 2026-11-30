@@ -1,6 +1,8 @@
 // Drum 90: sign-in (Google or an emailed 6-digit code) and cross-device sync via Supabase.
 // Plain fetch calls to Supabase's Auth and REST APIs: no library, nothing extra to cache.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import * as CFG from './config.js';
+const { SUPABASE_URL, SUPABASE_KEY } = CFG;
+export const EMAIL_MODE = CFG.EMAIL_MODE === 'code' ? 'code' : 'link';
 import { mergeStates } from './logic.js';
 
 const AUTH_KEY = 'drum90.auth.v1';
@@ -106,7 +108,7 @@ export async function captureRedirect() {
 }
 
 export async function sendCode(email) {
-  await call('/auth/v1/otp', { method: 'POST', body: { email: email.trim(), create_user: true } });
+  await call('/auth/v1/otp?redirect_to=' + encodeURIComponent(returnUrl()), { method: 'POST', body: { email: email.trim(), create_user: true } });
 }
 
 export async function verifyCode(email, code) {
