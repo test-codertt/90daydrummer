@@ -35,26 +35,59 @@ def draw_item(ax,it,x,y,w,half):
     else:
         DIAG[data](ax,x,yy,w)
 
+import json as _json
+SECTIONS=_json.load(open(os.path.join(ROOT,"content","sections.json"),encoding="utf-8"))
+
+def day_minutes(day,typ):
+    if typ=="Light": return 60
+    if typ=="Test": return 45
+    w=(day+6)//7
+    return [60,75,90,105][w-1] if w<=4 else 120
+
+def plan_line(c):
+    # Same plan as the app (app/logic.js dayPlan): theory first, warm-up from Day 3, then practical.
+    m=day_minutes(c["day"],c["type"]); th=10 if c["type"]=="Test" else 15; wu=10 if c["day"]>=3 else 0
+    parts=[f"Theory {th} min"]+([f"Warm-up {wu} min"] if wu else [])+[f"Practical {m-th-wu} min"]
+    return f"Today's plan ({m} min): "+"  ·  ".join(parts)+"  ·  then the check-in."
+
+def vis_rows(c,part,idxs):
+    # Visual rows for a section: items from vis.py rows, kept side by side when they share a row.
+    rows=V.get(c["day"],{}).get(part,[]); flat=[(ri,it) for ri,row in enumerate(rows) for it in row]
+    out=[]; cur=None; buf=[]
+    for i in idxs:
+        ri,it=flat[i]
+        if cur is not None and ri!=cur: out.append(buf); buf=[]
+        cur=ri; buf.append(it)
+    if buf: out.append(buf)
+    return out
+
+def section_rows(c,part):
+    sec=SECTIONS.get(str(c["day"]),{}).get(part)
+    if not sec:  # fallback: one section with every step
+        sec=[dict(title="",outcome="",steps=list(range(len(c[part]))),vis=list(range(sum(len(r) for r in V.get(c["day"],{}).get(part,[])))))]
+    rows=[]
+    for x in sec:
+        if x["title"]: rows.append(("sub",x["title"]))
+        if x.get("outcome"):
+            for l in wrap("You'll be able to: "+x["outcome"],CHARS-4): rows.append(("out",l))
+        for i in x["steps"]:
+            for j,l in enumerate(wrap(c[part][i],CHARS-4)): rows.append(("li",("•  " if j==0 else "    ")+l))
+        for r in vis_rows(c,part,x.get("vis",[])): rows.append(("vis",r))
+    return rows
+
 def card_rows(c):
-    rows=[("h",f"DAY {c['day']}",c["type"]),("sec","LEARN",c["learn_title"])]
-    v=V.get(c["day"],{})
-    for r in v.get("learn",[]): rows.append(("vis",r))
-    for s in c["learn"]:
-        for j,l in enumerate(wrap(s,CHARS-4)): rows.append(("li",("•  " if j==0 else "    ")+l))
+    rows=[("h",f"DAY {c['day']}",c["type"])]
+    for l in wrap(plan_line(c),130): rows.append(("plan",l))
+    rows.append(("sec","THEORY",c["learn_title"]))
+    rows+=section_rows(c,"learn")
     q,a=c["check"]
     for l in wrap("Check: "+q): rows.append(("q",l))
     for l in wrap("Answer: "+a): rows.append(("a",l))
-    rows.append(("sec","PLAY",c["play_title"]))
-    for r in v.get("play",[]): rows.append(("vis",r))
-    import re as _re
-    n=0
-    for s in c["play"]:
-        m=_re.match(r"^(\d)\)\s*(.*)",s)
-        if s.rstrip().endswith(":"): pre=""
-        elif m: pre=m.group(1)+".  "; s=m.group(2)
-        else: n+=1; pre=f"{n}.  "
-        if m: n=int(m.group(1))
-        for j,l in enumerate(wrap(s,CHARS-5)): rows.append(("li",(pre if j==0 else "     ")+l))
+    rows.append(("sec","PRACTICAL",c["play_title"]))
+    if c["day"]>=3:
+        rows.append(("sub","Warm-up"))
+        rows.append(("li","•  20 full strokes per hand, then singles (R L R L) at 60 BPM."))
+    rows+=section_rows(c,"play")
     for l in wrap("Pass: "+c["pass_"]): rows.append(("pass",l))
     if c["mistake"]:
         for l in wrap("Common mistake: "+c["mistake"]): rows.append(("mis",l))
@@ -62,7 +95,7 @@ def card_rows(c):
     if c["src"]:
         for l in wrap("Sources: "+c["src"],130): rows.append(("src",l))
     return rows
-def rh(r): return {"h":8,"sec":7.5,"fb":19,"vis":row_h(r[1]) if r[0]=="vis" else 0}.get(r[0],LH)
+def rh(r): return {"h":8,"sec":7.5,"sub":5.6,"fb":19,"vis":row_h(r[1]) if r[0]=="vis" else 0}.get(r[0],LH)
 def height(rows): return sum(rh(r) for r in rows)+6
 FILL={"Full":"white","Light":"#F2F2F2","Test":"#E6F6EC"}
 
@@ -77,14 +110,16 @@ def draw(ax,c,rows,y):
             lab={"Full":"","Light":"LIGHT DAY · 60 min, review only","Test":"TEST DAY · 45 min, record it"}[r[2]]
             ax.text(191,yy+1,lab,fontsize=7.5,color="#555",ha="right",va="center")
         elif k=="sec":
-            col="#B7791F" if r[1]=="LEARN" else "#2C7A7B"
+            col="#B7791F" if r[1]=="THEORY" else "#2C7A7B"
             ax.text(19,yy+1.5,r[1],fontsize=7.5,fontweight="bold",color=col,va="center")
-            ax.text(36,yy+1.5,r[2],fontsize=9.6,fontweight="bold",va="center")
+            ax.text(42,yy+1.5,r[2],fontsize=9.6,fontweight="bold",va="center")
+        elif k=="sub":
+            ax.text(20,yy+1.6,r[1],fontsize=8.8,fontweight="bold",va="center",color="#222")
         elif k=="fb":
             from matplotlib.patches import Rectangle as _R
             ax.add_patch(FancyBboxPatch((19,yy-1),172,17,boxstyle="round,pad=0,rounding_size=1",fc="#F7F4EC",ec="#D9CFB8",lw=0.6))
-            ax.text(22,yy+2.5,"HOW DID IT GO?",fontsize=7.3,fontweight="bold",color="#B7791F",va="center")
-            ax.text(48,yy+2.5,"Tick one in each row, then follow the rule on the intro page.",fontsize=7,color="#666",va="center")
+            ax.text(22,yy+2.5,"CHECK-IN: HOW DID IT GO?",fontsize=7.3,fontweight="bold",color="#B7791F",va="center")
+            ax.text(64,yy+2.5,"Tick one in each row, then follow the rule on the intro page.",fontsize=7,color="#666",va="center")
             qs=[("Difficulty",["Too easy","Just right","Too hard"]),("Instructions",["Clear","Needed more"]),("Time",["Enough","Needed more time"])]
             for qi,(q,opts) in enumerate(qs):
                 y2=yy+6.8+qi*4.1
@@ -103,6 +138,8 @@ def draw(ax,c,rows,y):
             if k=="pass": st.update(color="#1E6E4E",fontweight="bold")
             if k=="mis": st.update(color="#9B2C2C")
             if k=="src": st.update(fontsize=6.8,color="#777")
+            if k=="out": st.update(color="#8A4B12",style="italic")
+            if k=="plan": st.update(fontsize=7.6,color="#555")
             ax.text(21,yy,r[1],**st)
         yy+=rh(r)
     return y+h+4
@@ -113,17 +150,15 @@ def newpage():
 def intro(pdf):
     fig,ax=newpage()
     ax.text(15,18,"90 DRUM LESSONS: FULL INSTRUCTIONS",fontsize=20,fontweight="bold",va="center")
-    ax.text(15,27,"One card per day: what to learn, how to do it, a check question, what to play (drawn out), a pass test.",fontsize=9.5,color="#555",va="center")
+    ax.text(15,27,"One card per day: today's plan, theory in sections, a check question, practical sections (drawn out), a pass test.",fontsize=9.5,color="#555",va="center")
     ax.plot([15,195],[32,32],color="black",lw=1)
     secs=[("How a day runs (2 hours from Week 5; up to 60, 75, 90, 105 min in Weeks 1–4)",[
-        "1  Warm-up, 10 min: 20 full strokes per hand, then singles at 60 BPM (beats per minute).",
-        "2  Learn, 15 min: read the card's LEARN steps, count or clap it, answer the Check question.",
-        "3  Hands, 25 min: today's stroke or hand pattern on the snare pad, 20 times without stopping.",
-        "4  Feet, 10 min: kick and hi-hat pedal drills with the metronome.",
-        "5  Play, 25 min: the card's PLAY steps, built one limb at a time.",
-        "6  Fills and reading, 15 min.    7  Music, 15 min: play along to songs, record yourself.",
-        "8  Log, 5 min: tempo reached, passed or not, any tension.",
-        "You can stop after any block and pick up later. Take a 5-minute break every 25–30 minutes."]),
+        "1  Theory first, about 15 min: each THEORY section has a heading, what you'll be able to do, the key points and",
+        "    pictures. Count or clap what's shown, then answer the Check question.",
+        "2  Warm-up, 10 min (from Day 3): 20 full strokes per hand, then singles at 60 BPM (beats per minute).",
+        "3  Practical, the rest of the session: each PRACTICAL section, built one limb at a time, until you pass.",
+        "4  Check-in, 1 min: tick 'How did it go?' at the bottom of the card.",
+        "Each card starts with that day's plan. You can stop after any section and pick up later. Take a 5-minute break every 25–30 minutes."]),
      ("How to read the drawn bars on each card",[
         "Time runs left to right. Height on the 5 lines tells you which drum. x above the lines = hi-hat; x on the top line = ride;",
         "x on a short extra line above = crash; dot in the middle = snare; dot at the bottom = kick; x below the lines = hi-hat foot.",
@@ -137,11 +172,11 @@ def intro(pdf):
         "Count out loud. If you can't say it, you can't play it.",
         "Stop at the first sign of tension or pain. Shake out, restart slower. Sharp or lasting pain: rest a full day.",
         "Failed a lesson? Repeat it the next day, at most twice, then move on and come back to it on Day 86.",
-        "Only 30 minutes? Learn 10 + warm-up 5 + Play 10 + log 5."]),
+        "Only 30 minutes? Theory 10 + warm-up 5 + practical 15, then the check-in."]),
      ("After every lesson: 'How did it go?'",[
         "Too easy: go up 5 BPM, or start the next day's lesson early.   Just right: carry on to the next day.",
         "Too hard: repeat it tomorrow 10 BPM slower (at most twice), then move on and revisit on Day 86.",
-        "Needed more instructions: write down which step, reread Starter Sheet page 1, and watch a free video on that topic.",
+        "Needed more instructions: write down which section, reread Starter Sheet page 1, and watch a free video on that topic.",
         "Needed more time: split it across two days; keep the 5-minute breaks. Tick the same box 3 days in a row? Use the 30-minute day."]),
      ("What you need",[
         "Your kit, a pair of 5A sticks, headphones, your phone (to record, and a cable to play songs through the kit).",
@@ -162,14 +197,33 @@ def intro(pdf):
 pdf=PdfPages(os.path.join(ROOT,"docs","Drum_90_Lessons.pdf"))
 intro(pdf)
 pn=1; fig,ax=newpage(); y=14; first={}
+MAXH=270  # tallest card piece that fits one page
+
+def split_card(c,rows):
+    # A card taller than a page continues on the next page under "DAY N (continued)".
+    if height(rows)<=MAXH: return [rows]
+    parts=[]; cur=[]
+    for r in rows:
+        if cur and height(cur+[r])>MAXH:
+            carry=[]
+            while cur and cur[-1][0] in ("sub","sec","out"): carry.insert(0,cur.pop())  # never leave a heading at the bottom
+            parts.append(cur); cur=[("h",f"DAY {c['day']} (continued)",c["type"])]+carry
+        cur.append(r)
+    parts.append(cur)
+    return parts
+
+def new_page():
+    global pn,fig,ax,y
+    ax.text(105,291,f"Lessons · page {pn}",fontsize=8,color="#777",ha="center"); pdf.savefig(fig); plt.close(fig)
+    pn+=1; fig,ax=newpage(); y=14
+
 for c in L:
-    rows=card_rows(c); h=height(rows)
-    assert h<272, (c["day"],h)
-    if y+h>286 and y>14:
-        ax.text(105,291,f"Lessons · page {pn}",fontsize=8,color="#777",ha="center"); pdf.savefig(fig); plt.close(fig)
-        pn+=1; fig,ax=newpage(); y=14
-    first[c["day"]]=pn+1
-    y=draw(ax,c,rows,y)
+    for k,part in enumerate(split_card(c,card_rows(c))):
+        h=height(part)
+        assert h<=MAXH+6, (c["day"],h)
+        if y+h>286 and y>14: new_page()
+        if k==0: first[c["day"]]=pn+1
+        y=draw(ax,c,part,y)
 ax.text(105,291,f"Lessons · page {pn}",fontsize=8,color="#777",ha="center"); pdf.savefig(fig); plt.close(fig)
 pdf.close()
 import json; json.dump(L,open(os.path.join(ROOT,"build","lessons_cards.json"),"w"),indent=1,ensure_ascii=False)

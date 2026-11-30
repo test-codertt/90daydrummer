@@ -2,83 +2,4416 @@
  "_about": "Lesson sections: each Learn/Play stage split into headed sections with a learning outcome. steps = indexes into the lesson's learn[]/play[] (every step used once); vis = indexes into vis.learn/vis.play. Days without an entry show each stage as one section. Wording only restates the lesson's own content.",
  "1": {
   "learn": [
-   {"title": "The drums", "outcome": "Name the kick, snare and toms, and say what each one does.", "steps": [0, 1, 3], "vis": [0]},
-   {"title": "The cymbals", "outcome": "Tell the hi-hat, ride and crash apart, and know which foot works the hi-hat.", "steps": [2, 4]},
-   {"title": "The module", "outcome": "Know what the module does and switch the kit on safely.", "steps": [5]}
+   {
+    "title": "The drums",
+    "outcome": "Name the kick, snare and toms, and say what each one does.",
+    "steps": [
+     0,
+     1,
+     3
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "The cymbals",
+    "outcome": "Tell the hi-hat, ride and crash apart, and know which foot works the hi-hat.",
+    "steps": [
+     2,
+     4
+    ]
+   },
+   {
+    "title": "The module",
+    "outcome": "Know what the module does and switch the kit on safely.",
+    "steps": [
+     5
+    ]
+   }
   ],
   "play": [
-   {"title": "Seat and pedals", "outcome": "Set the throne and both pedals so you sit balanced, with no twist.", "steps": [0, 1, 2], "vis": [0]},
-   {"title": "Pads and headphones", "outcome": "Put every pad within easy reach and set a safe volume.", "steps": [3, 4, 5]},
-   {"title": "Name every pad", "outcome": "Find and name all 8 pads with your eyes closed.", "steps": [6]}
+   {
+    "title": "Seat and pedals",
+    "outcome": "Set the throne and both pedals so you sit balanced, with no twist.",
+    "steps": [
+     0,
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Pads and headphones",
+    "outcome": "Put every pad within easy reach and set a safe volume.",
+    "steps": [
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "title": "Name every pad",
+    "outcome": "Find and name all 8 pads with your eyes closed.",
+    "steps": [
+     6
+    ]
+   }
   ]
  },
  "2": {
   "learn": [
-   {"title": "Choose your sticks", "outcome": "Pick the right stick size for you.", "steps": [0]},
-   {"title": "Find the fulcrum", "outcome": "Find the stick's balance point and pinch it there.", "steps": [1, 2], "vis": [0]},
-   {"title": "Shape the grip", "outcome": "Hold both sticks the same relaxed way, palms at about 45°.", "steps": [3, 4, 5], "vis": [1]},
-   {"title": "Drop test", "outcome": "Check your grip is loose enough: the stick bounces 3 or more times.", "steps": [6]}
+   {
+    "title": "Choose your sticks",
+    "outcome": "Pick the right stick size for you.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Find the fulcrum",
+    "outcome": "Find the stick's balance point and pinch it there.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Shape the grip",
+    "outcome": "Hold both sticks the same relaxed way, palms at about 45°.",
+    "steps": [
+     3,
+     4,
+     5
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Drop test",
+    "outcome": "Check your grip is loose enough: the stick bounces 3 or more times.",
+    "steps": [
+     6
+    ]
+   }
   ],
   "play": [
-   {"title": "The full stroke", "outcome": "Play a stroke that starts high and bounces back up on its own.", "steps": [0, 1, 3], "vis": [0]},
-   {"title": "Each hand", "outcome": "Play 20 even full strokes with each hand.", "steps": [2]}
+   {
+    "title": "The full stroke",
+    "outcome": "Play a stroke that starts high and bounces back up on its own.",
+    "steps": [
+     0,
+     1,
+     3
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Each hand",
+    "outcome": "Play 20 even full strokes with each hand.",
+    "steps": [
+     2
+    ]
+   }
   ]
  },
  "3": {
   "learn": [
-   {"title": "Pulse and tempo", "outcome": "Explain what the pulse is and what BPM means.", "steps": [0, 1]},
-   {"title": "The metronome", "outcome": "Switch on a metronome to play along with.", "steps": [2]},
-   {"title": "The tempo rule", "outcome": "Know when you're allowed to speed up.", "steps": [3]}
+   {
+    "title": "Pulse and tempo",
+    "outcome": "Explain what the pulse is and what BPM means.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "The metronome",
+    "outcome": "Switch on a metronome to play along with.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "The tempo rule",
+    "outcome": "Know when you're allowed to speed up.",
+    "steps": [
+     3
+    ]
+   }
   ],
   "play": [
-   {"title": "Strokes on the click", "outcome": "Play one full stroke per click with each hand, counting aloud.", "steps": [0, 1, 2], "vis": [0]},
-   {"title": "Timing check", "outcome": "Measure how close your strokes land to the click.", "steps": [3]}
+   {
+    "title": "Strokes on the click",
+    "outcome": "Play one full stroke per click with each hand, counting aloud.",
+    "steps": [
+     0,
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Timing check",
+    "outcome": "Measure how close your strokes land to the click.",
+    "steps": [
+     3
+    ]
+   }
   ]
  },
  "4": {
   "learn": [
-   {"title": "Bars and 4/4", "outcome": "Explain what a bar is and what 4/4 means.", "steps": [0, 3]},
-   {"title": "Quarter notes and rests", "outcome": "Count quarter notes and quarter rests.", "steps": [1, 2], "vis": [0]}
+   {
+    "title": "Bars and 4/4",
+    "outcome": "Explain what a bar is and what 4/4 means.",
+    "steps": [
+     0,
+     3
+    ]
+   },
+   {
+    "title": "Quarter notes and rests",
+    "outcome": "Count quarter notes and quarter rests.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   }
   ],
   "play": [
-   {"title": "Singles", "outcome": "Play single strokes R L R L on the click for 2 minutes.", "steps": [0], "vis": [0]},
-   {"title": "Kick, heel down", "outcome": "Play the kick once per click with your heel down.", "steps": [1], "vis": [1]},
-   {"title": "Count the chart", "outcome": "Clap and count a row of quarter notes.", "steps": [2, 3]}
+   {
+    "title": "Singles",
+    "outcome": "Play single strokes R L R L on the click for 2 minutes.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Kick, heel down",
+    "outcome": "Play the kick once per click with your heel down.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Count the chart",
+    "outcome": "Clap and count a row of quarter notes.",
+    "steps": [
+     2,
+     3
+    ]
+   }
   ]
  },
  "5": {
   "learn": [
-   {"title": "The staff", "outcome": "Explain how the staff shows which drum to hit, and when.", "steps": [0, 2]},
-   {"title": "Where each drum sits", "outcome": "Find the hi-hat, snare and kick on the staff.", "steps": [1], "vis": [0]},
-   {"title": "Sticking letters", "outcome": "Read the R and L letters under the notes.", "steps": [3]},
-   {"title": "Read the worked example", "outcome": "Name every mark on a real example.", "steps": [4]}
+   {
+    "title": "The staff",
+    "outcome": "Explain how the staff shows which drum to hit, and when.",
+    "steps": [
+     0,
+     2
+    ]
+   },
+   {
+    "title": "Where each drum sits",
+    "outcome": "Find the hi-hat, snare and kick on the staff.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Sticking letters",
+    "outcome": "Read the R and L letters under the notes.",
+    "steps": [
+     3
+    ]
+   },
+   {
+    "title": "Read the worked example",
+    "outcome": "Name every mark on a real example.",
+    "steps": [
+     4
+    ]
+   }
   ],
   "play": [
-   {"title": "Hi-hat + kick", "outcome": "Land the hi-hat and kick exactly together.", "steps": [0, 1], "vis": [0]},
-   {"title": "Hi-hat + snare", "outcome": "Land the hi-hat and snare exactly together.", "steps": [2], "vis": [1]},
-   {"title": "Kick and snare", "outcome": "Alternate kick and snare on the click.", "steps": [3, 4], "vis": [2]}
+   {
+    "title": "Hi-hat + kick",
+    "outcome": "Land the hi-hat and kick exactly together.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Hi-hat + snare",
+    "outcome": "Land the hi-hat and snare exactly together.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Kick and snare",
+    "outcome": "Alternate kick and snare on the click.",
+    "steps": [
+     3,
+     4
+    ],
+    "vis": [
+     2
+    ]
+   }
   ]
  },
  "6": {
   "learn": [
-   {"title": "One limb at a time", "outcome": "Know how to build any beat one limb at a time.", "steps": [0]},
-   {"title": "The rock beat", "outcome": "Say where the hi-hat, kick and snare go in a rock beat.", "steps": [1, 2]},
-   {"title": "Read it in the grid", "outcome": "Read the beat in the Starter Sheet grid.", "steps": [3]}
+   {
+    "title": "One limb at a time",
+    "outcome": "Know how to build any beat one limb at a time.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The rock beat",
+    "outcome": "Say where the hi-hat, kick and snare go in a rock beat.",
+    "steps": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Read it in the grid",
+    "outcome": "Read the beat in the Starter Sheet grid.",
+    "steps": [
+     3
+    ]
+   }
   ],
   "play": [
-   {"title": "Step 1: hi-hat", "outcome": "Keep the hi-hat steady on every beat.", "steps": [0, 1], "vis": [0]},
-   {"title": "Step 2: add the kick", "outcome": "Add the kick on 1 and 3 without losing the hi-hat.", "steps": [2], "vis": [1]},
-   {"title": "Step 3: add the snare", "outcome": "Play your first full rock beat.", "steps": [3, 4], "vis": [2]}
+   {
+    "title": "Step 1: hi-hat",
+    "outcome": "Keep the hi-hat steady on every beat.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Step 2: add the kick",
+    "outcome": "Add the kick on 1 and 3 without losing the hi-hat.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Step 3: add the snare",
+    "outcome": "Play your first full rock beat.",
+    "steps": [
+     3,
+     4
+    ],
+    "vis": [
+     2
+    ]
+   }
   ]
  },
  "7": {
   "learn": [
-   {"title": "Theory quiz", "outcome": "Answer 5 questions on the kit, tempo and reading.", "steps": [0, 1, 2]}
+   {
+    "title": "Theory quiz",
+    "outcome": "Answer 5 questions on the kit, tempo and reading.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
   ],
   "play": [
-   {"title": "Setup check", "outcome": "Prove your throne height lets you balance.", "steps": [0]},
-   {"title": "Play test", "outcome": "Play your beat for 1 minute at 60 BPM, then at 65.", "steps": [1, 2], "vis": [0]},
-   {"title": "Save your video", "outcome": "Keep a recording to compare on Day 90.", "steps": [3]}
+   {
+    "title": "Setup check",
+    "outcome": "Prove your throne height lets you balance.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Play test",
+    "outcome": "Play your beat for 1 minute at 60 BPM, then at 65.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Save your video",
+    "outcome": "Keep a recording to compare on Day 90.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "8": {
+  "learn": [
+   {
+    "title": "Eighth notes",
+    "outcome": "Explain what an eighth note is and count eighths aloud.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Beams",
+    "outcome": "Spot eighth notes on the sheet by their beam.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Clap the chart",
+    "outcome": "Clap and count a row of eighths at 60.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Rhythm 1",
+    "outcome": "Know how Rhythm 1 differs from your first beat.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Step 1: hi-hat eighths",
+    "outcome": "Keep steady eighths on the hi-hat while counting.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Step 2: add the snare",
+    "outcome": "Add the snare on 2 and 4.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Step 3: add the kick",
+    "outcome": "Play Rhythm 1 for 20 bars without stopping.",
+    "steps": [
+     3,
+     4
+    ],
+    "vis": [
+     2
+    ]
+   }
+  ]
+ },
+ "9": {
+  "learn": [
+   {
+    "title": "Closed and open",
+    "outcome": "Explain how your left foot closes and opens the hi-hat.",
+    "steps": [
+     0,
+     1,
+     2,
+     4
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "The foot chick",
+    "outcome": "Know why drummers play the hi-hat with the foot alone.",
+    "steps": [
+     3
+    ]
+   },
+   {
+    "title": "On the sheet",
+    "outcome": "Find the hi-hat foot on the staff.",
+    "steps": [
+     5
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Foot alone",
+    "outcome": "Play a steady 'chick' with your left foot.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Both feet",
+    "outcome": "Play the kick on 1 and 3 with the foot chick on 2 and 4.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Rhythm 1, foot down",
+    "outcome": "Keep the hi-hat closed with your foot while playing Rhythm 1.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Keep time alone",
+    "outcome": "Keep the beat going when the click drops out.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "10": {
+  "learn": [
+   {
+    "title": "Repeat signs",
+    "outcome": "Read a repeat sign.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Phrases",
+    "outcome": "Count bars in 4-bar phrases.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "The crash",
+    "outcome": "Know where the crash goes and how it's written.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Count the bars",
+    "outcome": "Play Rhythm 1 while counting bars aloud.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Crash on 1",
+    "outcome": "Mark each new phrase with crash + kick on 1.",
+    "steps": [
+     1,
+     2,
+     3
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ]
+ },
+ "11": {
+  "learn": [
+   {
+    "title": "What a fill does",
+    "outcome": "Explain what a fill is and where it lands.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Toms on the staff",
+    "outcome": "Find the three toms on the staff.",
+    "steps": [
+     3
+    ]
+   },
+   {
+    "title": "Your first fill",
+    "outcome": "Know the simplest fill: 4 snare hits.",
+    "steps": [
+     4
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Snare fill",
+    "outcome": "Play 3 bars of beat, a snare fill, then crash + kick on 1.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Around the toms",
+    "outcome": "Move the fill around the toms, one drum per beat.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     2
+    ]
+   },
+   {
+    "title": "Rhythm 3",
+    "outcome": "Play Rhythm 3, built limb by limb.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     3
+    ]
+   }
+  ]
+ },
+ "12": {
+  "learn": [
+   {
+    "title": "Singles and doubles",
+    "outcome": "Tell singles and doubles apart.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Rudiments",
+    "outcome": "Know what rudiments are and how to practise them.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Doubles",
+    "outcome": "Play even doubles in eighths for 20 bars.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Check your balance",
+    "outcome": "Check both hands sound equally loud.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Rhythm 2",
+    "outcome": "Play Rhythm 2.",
+    "steps": [
+     3
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ]
+ },
+ "13": {
+  "learn": [
+   {
+    "title": "Stop at tension",
+    "outcome": "Know what to do at the first sign of tension or pain.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Breaks and breathing",
+    "outcome": "Pace your practice and breathe while you play.",
+    "steps": [
+     1,
+     3
+    ]
+   },
+   {
+    "title": "Protect your hearing",
+    "outcome": "Keep your headphone volume safe.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Singles and doubles",
+    "outcome": "Play singles and doubles at 65 for 20 bars each.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Balance check",
+    "outcome": "Check both hands are even.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Rhythms back to back",
+    "outcome": "Change between Rhythms 1, 2 and 3 without stopping.",
+    "steps": [
+     2
+    ]
+   }
+  ]
+ },
+ "14": {
+  "learn": [
+   {
+    "title": "Quiz",
+    "outcome": "Answer 5 questions on eighths, fills and doubles.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Rhythms 1–3",
+    "outcome": "Play Rhythms 1–3 at 70 BPM.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "16-bar take",
+    "outcome": "Record four 4-bar phrases with a tom fill and crash.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Hands",
+    "outcome": "Play singles and doubles at 70.",
+    "steps": [
+     2
+    ]
+   }
+  ]
+ },
+ "15": {
+  "learn": [
+   {
+    "title": "Full and down strokes",
+    "outcome": "Play the two loud strokes and know where each one ends.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Tap and up strokes",
+    "outcome": "Play the two soft strokes and know where each one ends.",
+    "steps": [
+     2,
+     3
+    ]
+   },
+   {
+    "title": "Why they matter",
+    "outcome": "Know what the four strokes are for.",
+    "steps": [
+     4
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Each stroke",
+    "outcome": "Play each stroke 20 times per hand at the right height.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The series",
+    "outcome": "Play full, down, tap, up in a row with each hand.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "On the click",
+    "outcome": "Play the series one stroke per click at 60.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "16": {
+  "learn": [
+   {
+    "title": "Eighth rests",
+    "outcome": "Count an eighth rest as half a beat of silence.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Off-beats",
+    "outcome": "Explain the off-beat and syncopation.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Kick alone",
+    "outcome": "Play the kick on 1 and the + of 2 while counting eighths.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Rhythm 5",
+    "outcome": "Build Rhythm 5 and play it at 60, then 65.",
+    "steps": [
+     1,
+     2,
+     3
+    ],
+    "vis": [
+     1
+    ]
+   }
+  ]
+ },
+ "17": {
+  "learn": [
+   {
+    "title": "Accents",
+    "outcome": "Read an accent mark.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Dynamics",
+    "outcome": "Name soft, medium and loud.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Where loud comes from",
+    "outcome": "Make accents with stick height, not force.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Eighths on the snare",
+    "outcome": "Play even R L R L eighths at 60.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Move the accent",
+    "outcome": "Accent any one of four notes using the four strokes.",
+    "steps": [
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "18": {
+  "learn": [
+   {
+    "title": "Half-bar fill",
+    "outcome": "Play a fill on beats 3 and 4.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Full-bar fill",
+    "outcome": "Play 2 notes on each drum around the kit and land on 1.",
+    "steps": [
+     2,
+     3
+    ],
+    "vis": [
+     1
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Half-bar fill",
+    "outcome": "Play 3 bars of beat + a half-bar snare fill + crash.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Full-bar fill",
+    "outcome": "Play 3 bars of beat + a full-bar fill around the toms.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "19": {
+  "learn": [
+   {
+    "title": "Heel down",
+    "outcome": "Know when to use heel-down and why.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Heel up",
+    "outcome": "Play heel-up and let your leg relax after each stroke.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Heel-up quarters",
+    "outcome": "Play heel-up kicks on every beat for 2 minutes.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Heel-up eighths",
+    "outcome": "Play heel-up kicks in eighths at 60.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Rhythm 6",
+    "outcome": "Play Rhythm 6, built limb by limb.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     1
+    ]
+   }
+  ]
+ },
+ "20": {
+  "learn": [
+   {
+    "title": "The ride",
+    "outcome": "Find the ride, where to hit it, and how it's written.",
+    "steps": [
+     0,
+     1,
+     4
+    ]
+   },
+   {
+    "title": "Ride or hi-hat?",
+    "outcome": "Know when drummers use each.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Rhythm 1 on the ride",
+    "outcome": "Play Rhythm 1 on the ride.",
+    "steps": [
+     0,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Switch every 4 bars",
+    "outcome": "Move between hi-hat and ride with a crash on the switch.",
+    "steps": [
+     1
+    ]
+   }
+  ]
+ },
+ "21": {
+  "learn": [
+   {
+    "title": "Quiz",
+    "outcome": "Answer 5 questions on strokes, accents and the kick.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Rhythms back to back",
+    "outcome": "Play Rhythms 1, 2, 3, 5 and 6 without stopping.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Fill cycle",
+    "outcome": "Play the eighth-note tom fill cycle at 70.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Record it",
+    "outcome": "Keep a recording of today's test.",
+    "steps": [
+     2
+    ]
+   }
+  ]
+ },
+ "22": {
+  "learn": [
+   {
+    "title": "Open and closed on the sheet",
+    "outcome": "Read the o and + marks over hi-hat notes.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Open, then close on 1",
+    "outcome": "Open the hat on the + of 4 and close it exactly on 1.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Hi-hat alone",
+    "outcome": "Open on the + of 4 and close on 1 with the hi-hat alone.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Rhythm 4",
+    "outcome": "Add kick and snare to play Rhythm 4 at 60, then 65.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ]
+ },
+ "23": {
+  "learn": [
+   {
+    "title": "Song sections",
+    "outcome": "Name a song's sections and what each one does.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Bars and changes",
+    "outcome": "Know how long sections last and what drummers play at each change.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Map a song",
+    "outcome": "Write down a song's sections and their bar counts.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Rhythm 7",
+    "outcome": "Play Rhythm 7 at 60, then 65.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ]
+ },
+ "24": {
+  "learn": [
+   {
+    "title": "What a chart is",
+    "outcome": "Read a chart's sections, bar counts and cues.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Chart symbols",
+    "outcome": "Read slashes and 'x4'.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Write a chart",
+    "outcome": "Write your own 32-bar chart.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Play the chart",
+    "outcome": "Play your chart at 60 without stopping.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Rhythm 8",
+    "outcome": "Play Rhythm 8.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ]
+ },
+ "25": {
+  "learn": [
+   {
+    "title": "The reading routine",
+    "outcome": "Use the 4-step routine before playing anything new.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Exam timing",
+    "outcome": "Prepare 4 bars in about 90 seconds.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Count the rests",
+    "outcome": "Say every rest aloud without hitting.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Write 3 lines",
+    "outcome": "Write three 4-bar snare lines.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Read them",
+    "outcome": "Use the routine on each line at 60, then 80.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "26": {
+  "learn": [
+   {
+    "title": "The paradiddle",
+    "outcome": "Say and play the paradiddle sticking.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "The accent",
+    "outcome": "Accent the first note of each group.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Say it, play it",
+    "outcome": "Play paradiddles slowly while saying them.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "On the click",
+    "outcome": "Play 20 paradiddles in eighths at 60.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Add the accent",
+    "outcome": "Accent the first note using down strokes and taps.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "27": {
+  "learn": [
+   {
+    "title": "Ear training",
+    "outcome": "Explain how drummers work out a beat by ear.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "How to listen",
+    "outcome": "Listen for snare, then kick, then cymbal, while keeping your place.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Copy songs by ear",
+    "outcome": "Copy the beat of 3 songs by ear.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Rhythm 9",
+    "outcome": "Play Rhythm 9.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ]
+ },
+ "28": {
+  "learn": [
+   {
+    "title": "The exam",
+    "outcome": "Know what this mock exam copies.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Quiz",
+    "outcome": "Answer 5 questions on month 1.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Hands",
+    "outcome": "Play singles, doubles and paradiddles at 70.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Rhythms 1–9",
+    "outcome": "Play Rhythms 1–9 at 80.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Fill phrase",
+    "outcome": "Play 3 bars + a fill at 70.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Record it",
+    "outcome": "Keep a recording of your mock exam.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "29": {
+  "learn": [
+   {
+    "title": "Sixteenth notes",
+    "outcome": "Explain sixteenths and count them aloud.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Hear them",
+    "outcome": "Set your click to sixteenths.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Count first",
+    "outcome": "Count a bar of sixteenths with the click.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Singles in sixteenths",
+    "outcome": "Play 20 bars of singles in sixteenths at 60.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "30": {
+  "learn": [
+   {
+    "title": "Same beat, more notes",
+    "outcome": "Explain the difference between eighths and sixteenths.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Why switch",
+    "outcome": "Know why switching trains steady time.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Switch every bar",
+    "outcome": "Switch between eighths and sixteenths without changing the beat.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Change-up",
+    "outcome": "Keep time while the rhythm changes every 2 bars.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Rhythm 10",
+    "outcome": "Play Rhythm 10.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     2
+    ]
+   }
+  ]
+ },
+ "31": {
+  "learn": [
+   {
+    "title": "Short fills",
+    "outcome": "Know why a one-beat fill is easier to land.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The beat-4 fill",
+    "outcome": "Place '4 e + a' on the snare and land the crash on 1.",
+    "steps": [
+     1,
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Fill alone",
+    "outcome": "Play '4 e + a' alone on the snare.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The fill bar",
+    "outcome": "Play groove for beats 1–3, then the fill, then crash + kick.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Full phrase",
+    "outcome": "Loop 3 bars of Rhythm 1 + the fill bar.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "32": {
+  "learn": [
+   {
+    "title": "16 notes, 4 drums",
+    "outcome": "Know the order of a full-bar sixteenth fill.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Sticking",
+    "outcome": "Lead each new drum with the right hand.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Light day",
+    "outcome": "Practise slowly, then play freely.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Fill alone",
+    "outcome": "Play the fill at 50, then 60.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Full phrase",
+    "outcome": "Play 3 bars + the fill + crash on 1.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Free play",
+    "outcome": "Play along to a song you like.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "33": {
+  "learn": [
+   {
+    "title": "Sixteenths on the hi-hat",
+    "outcome": "Know how the right hand changes in a sixteenth beat.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The rest of the beat",
+    "outcome": "Keep snare and kick in their usual places.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Keep it relaxed",
+    "outcome": "Play low and slow, and count aloud.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Right hand alone",
+    "outcome": "Play relaxed sixteenths on the hi-hat at 50.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Build the beat",
+    "outcome": "Add snare, then kick, at 50 then 60.",
+    "steps": [
+     1,
+     2,
+     3
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ]
+ },
+ "34": {
+  "learn": [
+   {
+    "title": "Ties",
+    "outcome": "Read a tie in drum music.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Kick on 'e' and 'a'",
+    "outcome": "Know where the in-between sixteenths are.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Your normal beat",
+    "outcome": "Play your normal beat at 60.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Kick on the 'a' of 2",
+    "outcome": "Move one kick to just before beat 3.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Kick on the 'e' of 3",
+    "outcome": "Move the kick to just after beat 3.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Switch",
+    "outcome": "Switch between the two every 4 bars.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "35": {
+  "learn": [
+   {
+    "title": "Quiz",
+    "outcome": "Answer 5 questions on sixteenths, ties and fills.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Warm up",
+    "outcome": "Warm up properly before the test.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Sixteenths and fill",
+    "outcome": "Play the sixteenth beat and the beat-4 fill phrase at 65.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Rhythms 1–10",
+    "outcome": "Play Rhythms 1–10 at 85.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Record and compare",
+    "outcome": "Compare today's video with Day 28.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "36": {
+  "learn": [
+   {
+    "title": "What a dot does",
+    "outcome": "Work out how long a dotted note lasts.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Long… short",
+    "outcome": "Recognise the dotted quarter + eighth pattern.",
+    "steps": [
+     3
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Clap it, then play it",
+    "outcome": "Clap and play the dotted line on the snare, counting eighths.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "With the kick",
+    "outcome": "Play the dotted rhythm on the kick under hi-hat eighths.",
+    "steps": [
+     2,
+     3
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ]
+ },
+ "37": {
+  "learn": [
+   {
+    "title": "What a push is",
+    "outcome": "Explain a push and why nothing is played on the next 1.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Why drummers use it",
+    "outcome": "Know what a push does to the music.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Count and clap",
+    "outcome": "Clap the push on the + of 4 while counting.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The push bar",
+    "outcome": "Play crash + kick on the + of 4, then nothing on 1.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Full phrase",
+    "outcome": "Loop 3 bars of Rhythm 1 + the push bar at 60, then 65.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "38": {
+  "learn": [
+   {
+    "title": "Half-time",
+    "outcome": "Explain how half-time moves the snare.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Where you hear it",
+    "outcome": "Know when songs drop into half-time.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Half-time beat",
+    "outcome": "Play the half-time beat at 70.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Switch feels",
+    "outcome": "Switch between Rhythm 1 and half-time with a crash on each switch.",
+    "steps": [
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "39": {
+  "learn": [
+   {
+    "title": "Ghost notes",
+    "outcome": "Play a ghost note with a tap stroke and read it on the sheet.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Why ghosts",
+    "outcome": "Know what ghost notes add to a beat.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Make them sound",
+    "outcome": "Adjust your kit if ghost notes don't sound.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Left hand alone",
+    "outcome": "Play loud backbeats with ghost notes in between.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Build the groove",
+    "outcome": "Add hi-hat, then kick, keeping the ghosts soft.",
+    "steps": [
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "40": {
+  "learn": [
+   {
+    "title": "What a flam is",
+    "outcome": "Explain a flam and how it sounds.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Set your hands",
+    "outcome": "Set one stick low and one high, and drop both together.",
+    "steps": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Right and left flams",
+    "outcome": "Know which hand plays the loud note.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Each side",
+    "outcome": "Play 10 flams on each side.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Alternating flams",
+    "outcome": "Alternate flams on the click, swapping stick heights each time.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "41": {
+  "learn": [
+   {
+    "title": "Crescendo and decrescendo",
+    "outcome": "Read the hairpins for louder and softer.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "How to change volume",
+    "outcome": "Change volume with stick height, not speed.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Building into a chorus",
+    "outcome": "Know where drummers use a crescendo.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Get louder",
+    "outcome": "Play singles that get louder over 2 bars.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Get softer",
+    "outcome": "Play singles that get softer over 2 bars.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "In a fill",
+    "outcome": "Use a crescendo in a tom fill and check it's smooth.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "42": {
+  "learn": [
+   {
+    "title": "Quiz",
+    "outcome": "Answer 5 questions on dotted notes, pushes, half-time, ghosts and hairpins.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Tempo changes",
+    "outcome": "Keep Rhythm 1 steady while the tempo moves up and down.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Half-time, push and flams",
+    "outcome": "Play the half-time switch, push phrase and 20 flams.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Ghost-note groove",
+    "outcome": "Play the ghost-note groove at 60.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     2
+    ]
+   },
+   {
+    "title": "Record it",
+    "outcome": "Keep a recording of today's test.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "43": {
+  "learn": [
+   {
+    "title": "Endings",
+    "outcome": "Read 1st and 2nd ending brackets.",
+    "steps": [
+     0,
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Groove, then fill",
+    "outcome": "Know what usually goes in each ending.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Write it",
+    "outcome": "Write an 8-bar line with two endings.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Say it, then play it",
+    "outcome": "Say each bar before you play it at 70.",
+    "steps": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Eyes up",
+    "outcome": "Play it twice more without looking at your hands.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "44": {
+  "learn": [
+   {
+    "title": "Two hands on the hi-hat",
+    "outcome": "Know why funk drummers split sixteenths between hands.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Where each hand goes",
+    "outcome": "Move the right hand to the snare on 2 and 4.",
+    "steps": [
+     1,
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Hi-hat alone",
+    "outcome": "Play R L R L on the hi-hat at 60.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Add the snare",
+    "outcome": "Move the right hand to the snare on 2 and 4.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Add the kick",
+    "outcome": "Add the kick on 1 and 3, then 65.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "45": {
+  "learn": [
+   {
+    "title": "Sixteenth paradiddles",
+    "outcome": "Play the paradiddle at twice the speed.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Exam target",
+    "outcome": "Know the Grade 1 target and keep the sticks low.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Warm up",
+    "outcome": "Play paradiddles in eighths at 70.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "In sixteenths",
+    "outcome": "Play 20 sixteenth paradiddles at 60.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Add the accent",
+    "outcome": "Accent the first note of each group, then 65.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "46": {
+  "learn": [
+   {
+    "title": "Rudiments as fills",
+    "outcome": "Turn a hand pattern into a fill.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Two drums",
+    "outcome": "Split the paradiddle between Tom 1 and the snare.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Paradiddle fill",
+    "outcome": "Play the paradiddle across Tom 1 and the snare.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "In a phrase",
+    "outcome": "Use it as a fill after 3 bars of Rhythm 1.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Free play",
+    "outcome": "Play freely for the rest of the session.",
+    "steps": [
+     2
+    ]
+   }
+  ]
+ },
+ "47": {
+  "learn": [
+   {
+    "title": "Open on any +",
+    "outcome": "Know you can open the hi-hat on any off-beat.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Close on time",
+    "outcome": "Close every open note exactly on the next beat.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Hi-hat alone",
+    "outcome": "Open on the + of 2 and + of 4 with the hi-hat alone.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Full groove",
+    "outcome": "Add snare and kick at 60, then 70.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Compare with Rhythm 10",
+    "outcome": "Switch between this and Rhythm 10 every 4 bars.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "48": {
+  "learn": [
+   {
+    "title": "Pick your song",
+    "outcome": "Choose Song 1 from the exam song list.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Find the tempo",
+    "outcome": "Find a song's tempo with tap tempo.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Map the song",
+    "outcome": "Write the song's sections and bar counts.",
+    "steps": [
+     2,
+     3
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Write the map",
+    "outcome": "Write your Song 1 map.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Set up the music",
+    "outcome": "Play the song through your kit or headphones at the right volume.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "The verse",
+    "outcome": "Work out the verse by ear, then play it with the track.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "49": {
+  "learn": [
+   {
+    "title": "Quiz",
+    "outcome": "Answer 5 questions on endings, two-hand sixteenths and songs.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "The chorus",
+    "outcome": "Learn the chorus of Song 1.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Run-through",
+    "outcome": "Play Song 1 end to end and record it.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Note the slips",
+    "outcome": "Write down where you stopped or slipped.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "50": {
+  "learn": [
+   {
+    "title": "Four-on-the-floor",
+    "outcome": "Explain four-on-the-floor and where you hear it.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Keep the leg going",
+    "outcome": "Use heel-up with release so your leg doesn't tire.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Kick alone",
+    "outcome": "Play the kick on every beat for 2 minutes at 80.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Build the beat",
+    "outcome": "Add hi-hat eighths and snare on 2 and 4.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Disco hi-hat",
+    "outcome": "Open the hi-hat on every +.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "51": {
+  "learn": [
+   {
+    "title": "Singles and doubles in sixteenths",
+    "outcome": "Play your singles and doubles as sixteenths.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Exam target",
+    "outcome": "Know the Grade 1 target and keep the sticks low.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Count first",
+    "outcome": "Count a bar of sixteenths with the click.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Bar A and bar B",
+    "outcome": "Play a bar of singles, then a bar of doubles.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Back and forth",
+    "outcome": "Alternate A and B for 20 bars, then 65 and 70.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "52": {
+  "learn": [
+   {
+    "title": "Crash in the groove",
+    "outcome": "Know that the crash isn't only for the end of a fill.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Crash on 1 and 3",
+    "outcome": "Move the right hand between hat and crash on 1 and 3.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Rhythm 1 at 80",
+    "outcome": "Play Rhythm 1 on the hi-hat for 4 bars.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Chorus beat",
+    "outcome": "Play the crash + kick on 1 and 3.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Switch",
+    "outcome": "Switch between the two every 4 bars for 2 minutes.",
+    "steps": [
+     2
+    ]
+   }
+  ]
+ },
+ "53": {
+  "learn": [
+   {
+    "title": "Song 2",
+    "outcome": "Choose Song 2 from the exam list.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Learning by ear",
+    "outcome": "Use the 4-step method to work out a drum part.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Listen first",
+    "outcome": "Tap the beat while you listen to the verse.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Hum it back",
+    "outcome": "Hum the kick and snare pattern.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Play it",
+    "outcome": "Play the verse with the click, then with the track.",
+    "steps": [
+     2,
+     3
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ]
+ },
+ "54": {
+  "learn": [
+   {
+    "title": "Grade 1 reading",
+    "outcome": "Know what the Grade 1 reading test uses.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The routine",
+    "outcome": "Use the 4-step routine and look one bar ahead.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Read the example",
+    "outcome": "Read the example line at 60 with the routine.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Write your own",
+    "outcome": "Write 3 more lines to read.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Play them",
+    "outcome": "Play each line at 60, then 80.",
+    "steps": [
+     2
+    ]
+   }
+  ]
+ },
+ "55": {
+  "learn": [
+   {
+    "title": "Improvising",
+    "outcome": "Explain what improvising means.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The exam task",
+    "outcome": "Know the Grade 1 improvisation task.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Keep it simple",
+    "outcome": "Plan 3 bars of groove and 1 bar of fill.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Plan in 30 seconds",
+    "outcome": "Choose a rhythm and a fill in 30 seconds.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Play the 4 bars",
+    "outcome": "Play 3 bars of groove + a fill + crash on 1.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Change it up",
+    "outcome": "Repeat 5 times with a new idea each time, and record one.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "56": {
+  "learn": [
+   {
+    "title": "Quiz",
+    "outcome": "Answer 5 questions on month 2.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Warm up",
+    "outcome": "Warm up properly before the test.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Technique at 70",
+    "outcome": "Play the sixteenth beat, beat-4 fill and paradiddles at 70.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Songs 1 and 2",
+    "outcome": "Play both songs along with the tracks.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Record and compare",
+    "outcome": "Compare today's video with Day 28.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "57": {
+  "learn": [
+   {
+    "title": "Triplets",
+    "outcome": "Explain a triplet and count it aloud.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Lead hand switches",
+    "outcome": "Know why the lead hand changes every beat.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Hear them",
+    "outcome": "Set your click to triplets.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Count first",
+    "outcome": "Count triplets with the click without playing.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Singles in triplets",
+    "outcome": "Play 20 bars of triplet singles on the snare.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "58": {
+  "learn": [
+   {
+    "title": "Round and square",
+    "outcome": "Tell the feel of triplets and sixteenths apart.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Why switch",
+    "outcome": "Know why switching builds control.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Set up",
+    "outcome": "Set the click to plain quarter notes.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Switch every bar",
+    "outcome": "Alternate a bar of triplets and a bar of sixteenths, counting aloud.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ "59": {
+  "learn": [
+   {
+    "title": "Rolling fills",
+    "outcome": "Know why triplets make fills sound big.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The triplet fill",
+    "outcome": "Play 3 notes per drum, switching the lead hand on each drum.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Fill alone",
+    "outcome": "Play the triplet fill at 50, then 60.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Full phrase",
+    "outcome": "Loop 3 bars of Rhythm 1 + the triplet fill + crash.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "60": {
+  "learn": [
+   {
+    "title": "The shuffle",
+    "outcome": "Explain how a shuffle uses triplets.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Where you hear it",
+    "outcome": "Know which styles use a shuffle.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Shuffle the hi-hat",
+    "outcome": "Turn triplets into a shuffle on the hi-hat.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Listen and tap",
+    "outcome": "Tap along to a blues shuffle.",
+    "steps": [
+     2
+    ]
+   }
+  ]
+ },
+ "61": {
+  "learn": [
+   {
+    "title": "The shuffle beat",
+    "outcome": "Know where kick and snare go under the shuffle.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Keep it swung",
+    "outcome": "Keep the hi-hat shuffled and fix it if it goes straight.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Hi-hat alone",
+    "outcome": "Play the hi-hat shuffle for 4 bars.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Build the beat",
+    "outcome": "Add snare, then kick, at 60 then 70.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Straight vs shuffle",
+    "outcome": "Switch between Rhythm 1 and the shuffle to feel the difference.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "62": {
+  "learn": [
+   {
+    "title": "What 12/8 means",
+    "outcome": "Explain how 12/8 is grouped.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Counting 12/8",
+    "outcome": "Count 12/8 and know where the snare lands.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Count it",
+    "outcome": "Count 12/8 aloud with accents, without playing.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Shuffle in 12/8",
+    "outcome": "Play the shuffle while counting 12/8.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "All 12 notes",
+    "outcome": "Play all 12 notes on the hi-hat with kick and snare.",
+    "steps": [
+     2
+    ]
+   }
+  ]
+ },
+ "63": {
+  "learn": [
+   {
+    "title": "Quiz",
+    "outcome": "Answer 5 questions on triplets, shuffles and 12/8.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Triplet singles",
+    "outcome": "Play 20 bars of triplet singles at 70.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Triplet fill phrase",
+    "outcome": "Play the triplet fill phrase 4 times at 70.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Shuffle beat",
+    "outcome": "Play the shuffle beat for 2 minutes at 70.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Record it",
+    "outcome": "Keep a recording of today's test.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "64": {
+  "learn": [
+   {
+    "title": "Song 3",
+    "outcome": "Choose Song 3 from the exam list.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Lock with the band",
+    "outcome": "Know why a steady groove and the bass guitar matter.",
+    "steps": [
+     1,
+     3
+    ]
+   },
+   {
+    "title": "Map it first",
+    "outcome": "Map the sections and count the bars before you play.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Find the tempo",
+    "outcome": "Find the song's tempo with tap tempo.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Write the map",
+    "outcome": "Write your Song 3 map.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "The groove",
+    "outcome": "Work out the groove by ear and play a verse and chorus with the track.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "65": {
+  "learn": [
+   {
+    "title": "Ghosts before the backbeat",
+    "outcome": "Place a ghost note just before beats 2 and 4.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Play them soft",
+    "outcome": "Read ghost notes and play them with a tap stroke.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Snare part alone",
+    "outcome": "Play loud backbeats with ghosts on the 'a' of 2 and 4.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Build the groove",
+    "outcome": "Add hi-hat and kick, at 60 then 70.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "66": {
+  "learn": [
+   {
+    "title": "Flams in a fill",
+    "outcome": "Know why flams make a fill bigger.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "How it works",
+    "outcome": "Play each note as a flam and alternate the lead hand.",
+    "steps": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Go slower",
+    "outcome": "Start slower than your normal fill tempo.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Warm up",
+    "outcome": "Play 20 alternating flams on the snare.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Flam fill",
+    "outcome": "Play one flam on each drum, then crash + kick on 1.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "In a phrase",
+    "outcome": "Use the fill after 3 bars of Rhythm 1, then try two flams per drum.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "67": {
+  "learn": [
+   {
+    "title": "Drummers set the volume",
+    "outcome": "Know the drummer's job in a band's dynamics.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "How to play softer",
+    "outcome": "Play softer by lowering stick height, not slowing down.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "The test",
+    "outcome": "Make verse and chorus sound clearly different.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Song 3 with dynamics",
+    "outcome": "Play verses soft and choruses loud with the track.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Check it",
+    "outcome": "Record and listen for a clear difference.",
+    "steps": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "The change",
+    "outcome": "Jump from soft to loud on the 1, 10 times.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "68": {
+  "learn": [
+   {
+    "title": "Look ahead",
+    "outcome": "Read one bar ahead of what you're playing.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Scan the road map",
+    "outcome": "Spot repeats, endings and fill cues before you start.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Don't stop",
+    "outcome": "Find the next bar 1 and rejoin after a mistake.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Write a chart",
+    "outcome": "Write a 32-bar chart with endings and fill cues.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Read it cold",
+    "outcome": "Read it at 80 after an hour away, without stopping.",
+    "steps": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Faster",
+    "outcome": "Play it once more at 90.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "69": {
+  "learn": [
+   {
+    "title": "Fill playback",
+    "outcome": "Know the exam's fill playback task.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "How to listen",
+    "outcome": "Listen for which drums and which rhythm, while counting.",
+    "steps": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Start easy",
+    "outcome": "Begin with fills you recognise.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Record your fills",
+    "outcome": "Record 3 one-bar fills to copy later.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Copy them back",
+    "outcome": "Copy each fill from the recording without your notes.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Copy from songs",
+    "outcome": "Copy 2 fills from songs and write them down.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "70": {
+  "learn": [
+   {
+    "title": "Quiz",
+    "outcome": "Answer 5 questions on ghosts, flams, dynamics, reading and fills.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Warm up",
+    "outcome": "Warm up properly before the test.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Songs 1–3",
+    "outcome": "Play all three songs back to back and record them.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Find the weakest",
+    "outcome": "Pick your weakest song for next week.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "71": {
+  "learn": [
+   {
+    "title": "Pick your exam piece",
+    "outcome": "Choose your exam piece.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The plan",
+    "outcome": "Know how you'll learn it over 4 days.",
+    "steps": [
+     1,
+     3
+    ]
+   },
+   {
+    "title": "Map the whole song",
+    "outcome": "Write its sections and bar counts.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Write the map",
+    "outcome": "Write your exam piece map.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The intro",
+    "outcome": "Work out the intro and bring it up to tempo.",
+    "steps": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "With the track",
+    "outcome": "Play the intro with the track twice.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "72": {
+  "learn": [
+   {
+    "title": "The verse",
+    "outcome": "Know what a verse usually sounds like.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Listen and write",
+    "outcome": "Find the fill into the chorus and write the groove down.",
+    "steps": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Plain version first",
+    "outcome": "Learn the simple version before the variations.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Verse groove",
+    "outcome": "Write the verse groove and bring it up to tempo.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Fill into the chorus",
+    "outcome": "Add the fill that leads into the chorus.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Intro into verse",
+    "outcome": "Play intro + verse and practise the join.",
+    "steps": [
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "73": {
+  "learn": [
+   {
+    "title": "The chorus",
+    "outcome": "Know how choruses usually change the beat.",
+    "steps": [
+     0,
+     3
+    ]
+   },
+   {
+    "title": "The join",
+    "outcome": "Practise the verse-to-chorus change, and get louder without speeding up.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Chorus groove",
+    "outcome": "Work out the chorus groove and write it down.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "The join",
+    "outcome": "Practise the last verse bar into the chorus 10 times.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Play it through",
+    "outcome": "Play intro, verse and chorus with the track and record it.",
+    "steps": [
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "74": {
+  "learn": [
+   {
+    "title": "Endings and stops",
+    "outcome": "Count through endings and silent bars.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Light day",
+    "outcome": "Finish the piece and just play it through.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Finish cleanly",
+    "outcome": "Keep still until the sound stops.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "The ending",
+    "outcome": "Work out the ending by ear.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Whole piece",
+    "outcome": "Play the whole piece with the track and record it.",
+    "steps": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Into the ending",
+    "outcome": "Play the last section into the ending 4 times.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "75": {
+  "learn": [
+   {
+    "title": "The Grade 1 exercises",
+    "outcome": "Know the three technical exercises and their tempo.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Put them together",
+    "outcome": "Change smoothly between exercises you already know.",
+    "steps": [
+     2,
+     3
+    ]
+   },
+   {
+    "title": "Fix the weakest",
+    "outcome": "Spend extra time on the weakest exercise.",
+    "steps": [
+     4
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Warm up",
+    "outcome": "Play singles in eighths at 70.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Singles and doubles",
+    "outcome": "Alternate bars of singles and doubles in sixteenths.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Paradiddles",
+    "outcome": "Play paradiddles in sixteenths at 65, then 70.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     2
+    ]
+   },
+   {
+    "title": "All three",
+    "outcome": "Run all three back to back and log your tempos.",
+    "steps": [
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "76": {
+  "learn": [
+   {
+    "title": "Uneven hands",
+    "outcome": "Know where uneven hands show up.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Check your balance",
+    "outcome": "Measure whether both hands are equally loud.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "The fix",
+    "outcome": "Fix a weaker hand with slow extra practice.",
+    "steps": [
+     2,
+     3,
+     4
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Balance check",
+    "outcome": "Find which hand is weaker at 70.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Weaker hand alone",
+    "outcome": "Give the weaker hand extra slow strokes.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Technical drills",
+    "outcome": "Repeat the drills at 70, then try 75.",
+    "steps": [
+     2,
+     3
+    ]
+   },
+   {
+    "title": "Check again",
+    "outcome": "Compare your balance with the start.",
+    "steps": [
+     4
+    ]
+   }
+  ]
+ },
+ "77": {
+  "learn": [
+   {
+    "title": "Quiz",
+    "outcome": "Answer 5 questions on Grade 1 technique and songs.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Technical items",
+    "outcome": "Play the Grade 1 technical items at 70.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Exam piece",
+    "outcome": "Play the exam piece with the track.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Record and mark",
+    "outcome": "Record both and mark each pass or not.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "78": {
+  "learn": [
+   {
+    "title": "Exam questions",
+    "outcome": "Know what the musicianship questions cover.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "The staff and note values",
+    "outcome": "Name every drum on the staff and every note value.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Rests, 4/4 and brands",
+    "outcome": "Answer the remaining question types aloud.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Answer aloud",
+    "outcome": "Answer every question without looking.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Rhythms 1–10",
+    "outcome": "Play all ten rhythms back to back at 90.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "On the ride",
+    "outcome": "Play them once more on the ride.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "79": {
+  "learn": [
+   {
+    "title": "Choose Song 4",
+    "outcome": "Pick a song that fits the Initial limits.",
+    "steps": [
+     0,
+     3
+    ]
+   },
+   {
+    "title": "Check and map it",
+    "outcome": "Check its tempo and map its sections.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Find the tempo",
+    "outcome": "Find the song's tempo with tap tempo.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Write the map",
+    "outcome": "Write your Song 4 map.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "The groove",
+    "outcome": "Learn the groove slowly, then play a verse and chorus with the track.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "80": {
+  "learn": [
+   {
+    "title": "Fills and changes",
+    "outcome": "Find each fill and each section change.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Simplify if needed",
+    "outcome": "Swap a hard fill for one you know that fits.",
+    "steps": [
+     1,
+     3
+    ]
+   },
+   {
+    "title": "The joins",
+    "outcome": "Practise the joins between sections.",
+    "steps": [
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Choose your fills",
+    "outcome": "Work out each fill or choose your own.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Practise the joins",
+    "outcome": "Practise each join 10 times.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Section to section",
+    "outcome": "Play through with the track and record it.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "81": {
+  "learn": [
+   {
+    "title": "Run it and review it",
+    "outcome": "Record a run-through and check tempo, changes and crashes.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Posture",
+    "outcome": "Check your posture on the recording.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Two run-throughs",
+    "outcome": "Play Song 4 twice and record the second.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "One fix",
+    "outcome": "Watch it back, pick one fix and drill that join.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "82": {
+  "learn": [
+   {
+    "title": "The speed ladder",
+    "outcome": "Raise the tempo in 5 BPM steps after clean passes.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Faster, not harder",
+    "outcome": "Play faster with lower sticks and a looser grip.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Know when to stop",
+    "outcome": "Find and log today's top speed.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Climb the ladder",
+    "outcome": "Climb from your best tempo, +5 BPM per 20 clean bars.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Stop and cool down",
+    "outcome": "Log your top tempo and finish 10 BPM below it.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "83": {
+  "learn": [
+   {
+    "title": "Fast fills",
+    "outcome": "Know why fills break first and how to keep them small.",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Same rule, land the crash",
+    "outcome": "Climb +5 at a time and land the crash exactly on the click.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Eighth-note fill",
+    "outcome": "Climb the eighth-note fill phrase up to 90.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Sixteenth fill",
+    "outcome": "Climb the sixteenth fill phrase up to 80.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Log and finish",
+    "outcome": "Log your top tempos and finish 10 BPM below.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "84": {
+  "learn": [
+   {
+    "title": "Quiz",
+    "outcome": "Answer 5 questions on speed, note values and exams.",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Warm up",
+    "outcome": "Warm up properly before the test.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Rhythms at 100",
+    "outcome": "Play Rhythms 1–10 at 100.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Fill at 90",
+    "outcome": "Play the eighth-note fill phrase at 90.",
+    "steps": [
+     2
+    ],
+    "vis": [
+     1
+    ]
+   },
+   {
+    "title": "Record and compare",
+    "outcome": "Compare today's video with Day 56.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "85": {
+  "learn": [
+   {
+    "title": "What Debut includes",
+    "outcome": "Know the parts of RSL Debut and their marks.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Pass mark and rules",
+    "outcome": "Know the pass mark and play with no restarts.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Technical",
+    "outcome": "Play singles, doubles, paradiddles and a groove-and-fill.",
+    "steps": [
+     0
+    ],
+    "vis": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Sight-reading",
+    "outcome": "Read a new 4-bar line at 80 after 90 seconds.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "Ear test",
+    "outcome": "Copy a 2-bar groove and a 1-bar fill.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Three pieces",
+    "outcome": "Play your exam piece, Song 1 and Song 3.",
+    "steps": [
+     3
+    ]
+   }
+  ]
+ },
+ "86": {
+  "learn": [
+   {
+    "title": "Watch your mock",
+    "outcome": "Watch your mock exam video before practising.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Pick your weak spots",
+    "outcome": "List the 3 weakest items and any 'too hard' lessons.",
+    "steps": [
+     1
+    ]
+   },
+   {
+    "title": "How to fix them",
+    "outcome": "Fix slowly, and break stubborn items into smaller pieces.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Slow it down",
+    "outcome": "Drop each weak item 10 BPM and rebuild it.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Redo and record",
+    "outcome": "Redo failed lessons and record the fixed items.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "87": {
+  "learn": [
+   {
+    "title": "What Initial includes",
+    "outcome": "Know the parts of Trinity Initial and their marks.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Pass mark and kits",
+    "outcome": "Know the pass mark and that electronic kits are allowed.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Three songs",
+    "outcome": "Play Songs 1, 3 and 4.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Session skill",
+    "outcome": "Improvise 4 bars at 75, or copy a groove by ear.",
+    "steps": [
+     1
+    ],
+    "vis": [
+     0,
+     1
+    ]
+   },
+   {
+    "title": "Record and mark",
+    "outcome": "Record everything and mark each song.",
+    "steps": [
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "88": {
+  "learn": [
+   {
+    "title": "Same method",
+    "outcome": "Use the Day 86 method on your Trinity mock.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Lowest song first",
+    "outcome": "Focus on your lowest-scoring song and its joins.",
+    "steps": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "Record it",
+    "outcome": "Record the fixed version so you trust it.",
+    "steps": [
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Fix the joins",
+    "outcome": "Find and practise the 2 joins where you stopped.",
+    "steps": [
+     0,
+     1
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Whole song",
+    "outcome": "Play the whole song with the track.",
+    "steps": [
+     2
+    ]
+   },
+   {
+    "title": "Technique and record",
+    "outcome": "Fix weak technical items, then record the song again.",
+    "steps": [
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "89": {
+  "learn": [
+   {
+    "title": "Stay relaxed",
+    "outcome": "Know why staying relaxed matters for a long set.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Breathe and release",
+    "outcome": "Breathe, drop your shoulders and stop at tension.",
+    "steps": [
+     1,
+     2,
+     3
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Warm up",
+    "outcome": "Warm up properly.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "30-minute set",
+    "outcome": "Play all your songs for 30 minutes with 1-minute rests.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Notice and cool down",
+    "outcome": "Note any tension and cool down with slow strokes.",
+    "steps": [
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "90": {
+  "learn": [
+   {
+    "title": "Look back",
+    "outcome": "Compare with Day 7 and note 3 improvements.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "What's next",
+    "outcome": "Plan where to go after the 90 days.",
+    "steps": [
+     1,
+     2
+    ]
+   }
+  ],
+  "play": [
+   {
+    "title": "Warm up",
+    "outcome": "Warm up properly before your final set.",
+    "steps": [
+     0
+    ]
+   },
+   {
+    "title": "Final set",
+    "outcome": "Play 3 songs end to end and record it.",
+    "steps": [
+     1,
+     2
+    ],
+    "vis": [
+     0
+    ]
+   },
+   {
+    "title": "Your next 90 days",
+    "outcome": "Write your plan for the next 90 days.",
+    "steps": [
+     3
+    ]
+   }
   ]
  }
 }
