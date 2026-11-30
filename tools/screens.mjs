@@ -117,16 +117,23 @@ async function run(theme) {
     await shot('11-today-midcourse');
     await page.goto(BASE + '#/plan'); await page.waitForSelector('.stats');
     ok(`${tag}: plan lists flagged Day 15`, (await page.textContent('.links')).includes('Day 15'));
-    ok(`${tag}: plan shows only the current month's weeks`, await page.locator('.weekcard').count() === 4);
+    ok(`${tag}: plan opens on 3 month cards`, await page.locator('a.monthcard').count() === 3 && await page.locator('details.weekcard').count() === 0);
     await shot('12-plan');
-    await page.click('[data-act=month][data-m="3"]');
-    ok(`${tag}: month 3 tab shows weeks 9-13`, await page.locator('.weekcard').count() === 5);
+    await page.click('a.monthcard[href="#/plan/1"]');
+    await page.waitForSelector('details.weekcard');
+    ok(`${tag}: month 1 shows its 4 weeks, current week open`, await page.locator('details.weekcard').count() === 4 && await page.locator('details.weekcard[open]').count() === 1);
+    await shot('12a-plan-month');
+    await page.goBack(); await page.waitForSelector('a.monthcard');
+    ok(`${tag}: back returns to the month cards`, await page.locator('a.monthcard').count() === 3);
+    await page.goto(BASE + '#/plan/3'); await page.waitForSelector('details.weekcard');
+    ok(`${tag}: month 3 shows weeks 9-13`, await page.locator('details.weekcard').count() === 5);
+    await page.goto(BASE + '#/plan'); await page.waitForSelector('#plan-q');
     await page.fill('#plan-q', 'paradiddle');
     await page.waitForSelector('.results');
     ok(`${tag}: search finds Day 26 first`, (await page.locator('#plan-body .dayrow').first().textContent()).includes('Day 26'));
     await shot('12b-plan-search');
     await page.fill('#plan-q', '');
-    ok(`${tag}: clearing search brings the month back`, await page.locator('.weekcard').count() === 5);
+    ok(`${tag}: clearing search brings the months back`, await page.locator('a.monthcard').count() === 3);
     await page.goto(BASE + '#/guide'); await page.waitForSelector('.menu');
     await shot('13-guide');
     for (const id of ['read', 'count', 'sticking', 'rhythms', 'rules', 'day', 'sources']) {
