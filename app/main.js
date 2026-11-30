@@ -443,8 +443,8 @@ function weekCards(phase) {
     const open = isNow || planOpen.has(w);
     const minis = Array.from({ length: b - a + 1 }, (_, i) => { const d = a + i; return `<span class="pad mini t-${DATA.lessons[d - 1].type.toLowerCase()} ${statusOf(d)}"></span>`; }).join('');
     out += `<details class="weekcard${isNow ? ' now' : ''}" data-week="${w}" ${open ? 'open' : ''}>
-      <summary><span class="wk"><b>Week ${w}${isNow ? '<span class="ds s-today">This week</span>' : ''}</b><span class="wt">${L.WEEK_THEMES[w - 1]}</span>
-        <small>Days ${a}–${b} · ${passed}/${b - a + 1} passed</small></span><span class="wminis" aria-hidden="true">${minis}</span>${ICON.chev}</summary>
+      <summary><span class="wk"><b>Week ${w}${isNow ? '<span class="ds s-today">This week</span>' : ''}</b><span class="wt">${L.WEEK_THEMES[w - 1]}</span></span>
+        <span class="wright"><small>Days ${a}–${b} · ${passed}/${b - a + 1} passed</small><span class="wminis" aria-hidden="true">${minis}</span></span>${ICON.chev}</summary>
       ${dayRows(Array.from({ length: b - a + 1 }, (_, i) => a + i))}</details>`;
   }
   return out;

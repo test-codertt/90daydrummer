@@ -410,3 +410,8 @@ a.weekcard:hover { border-color: var(--accent); }
 .slide-nav { position: fixed; left: 0; right: 0; bottom: calc(61px + env(safe-area-inset-bottom)); margin: 0 auto; max-width: 680px; z-index: 15;
   padding: 10px 16px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 94%, transparent); }
 .slide { padding-bottom: 84px; }
+
+/* week card: days + passed above the progress squares, on the right */
+.weekcard .wright { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.weekcard .wright small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+@media (max-width: 380px) { .weekcard summary { grid-template-columns: 1fr auto 20px; } .wminis { display: grid; } .wminis { grid-template-columns: repeat(7, 8px); } .wminis .pad.mini { width: 8px; height: 8px; } }
