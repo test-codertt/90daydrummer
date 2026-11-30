@@ -326,3 +326,16 @@ test('skip ahead re-arms the move-back suggestion for the new start', () => {
   const again = L.skipTo(r.state, 29);
   assert.equal(again.moveBackOffered, false);
 });
+
+// ---------- Plan search
+test('search: heading matches first, then body matches, all words required', () => {
+  const r = L.searchLessons(DATA.lessons, 'paradiddle');
+  assert.ok(r.length >= 3);
+  assert.equal(r[0].day, 26);              // "The paradiddle"
+  assert.ok(r.filter((x) => x.inTitle).every((x, i, a) => i === 0 || a[i - 1].day < x.day));
+  const firstBodyOnly = r.findIndex((x) => !x.inTitle);
+  if (firstBodyOnly > -1) assert.ok(r.slice(firstBodyOnly).every((x) => !x.inTitle));
+  assert.deepEqual(L.searchLessons(DATA.lessons, '  '), []);
+  assert.ok(L.searchLessons(DATA.lessons, 'TRIPLET fill').some((x) => x.day === 59));
+  assert.deepEqual(L.searchLessons(DATA.lessons, 'zzzz'), []);
+});

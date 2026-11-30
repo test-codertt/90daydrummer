@@ -33,7 +33,7 @@ A 90-day course that takes a complete beginner (never played an instrument) to r
 ## App screens (minimal, uncluttered: one job per screen, 3 tabs)
 - **Today:** day N of 90, today's Learn + Play titles, one primary "Start / Continue" button, "Only 30 minutes?" option. Progress shown as a 90-pad grid (drum-machine step-sequencer idea).
 - **Lesson:** Learn (steps, visuals, check question with reveal) → Play (notation with tap-to-hear + BPM, steps, pass test, common mistake) → "How did it go?" (3 rows) → Passed / Not yet. Must be resumable after any block.
-- **Plan:** months → collapsible week cards (theme from `WEEK_THEMES`, progress pads, x/7 passed; current week open) → a row per day with its Learn + Play headings and status. Plus tests passed, lessons marked too hard, best tempos. Tap any day to open it.
+- **Plan:** search box (all 90 lessons; heading matches first, `searchLessons`) + month tabs (opens on the current month; only that month shows) → collapsible week cards (theme from `WEEK_THEMES`, progress pads, x/7 passed; current week open) → a row per day with its Learn + Play headings and status. Plus tests passed, lessons marked too hard, best tempos. Tap any day to open it.
 - **Guide:** how to read the bars, counting chart, sticking, Rhythms 1–10 (playable), rules, how a day runs, sources.
 
 ## Lesson rules the app must implement

@@ -418,3 +418,18 @@ export function mergeStates(a, b) {
   out.current = Math.max(1, cur);
   return out;
 }
+
+// ---------- Plan search
+// Every word must appear somewhere in the lesson. Lessons whose Learn/Play headings match come first.
+export function searchLessons(lessons, query) {
+  const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const out = [];
+  for (const l of lessons) {
+    const title = `${l.learn_title} ${l.play_title}`.toLowerCase();
+    const body = [l.learn_title, l.play_title, ...l.learn, ...l.play, ...(l.check || []), l.pass_, l.mistake].join(' ').toLowerCase();
+    if (!words.every((w) => body.includes(w))) continue;
+    out.push({ day: l.day, inTitle: words.every((w) => title.includes(w)) });
+  }
+  return out.sort((a, b) => (b.inTitle - a.inTitle) || (a.day - b.day));
+}

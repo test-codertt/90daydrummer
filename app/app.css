@@ -341,3 +341,12 @@ svg .fill { fill: currentColor; stroke: none; }
 .wminis .pad.mini { width: 10px; height: 10px; border-radius: 3px; }
 .weekcard .days { padding: 0 10px 10px; }
 @media (max-width: 380px) { .wminis { display: none; } .weekcard summary { grid-template-columns: 1fr 20px; } }
+
+/* ---------- Plan month tabs + search */
+.search { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; padding: 0 14px; min-height: 48px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; }
+.search:focus-within { border-color: var(--accent); }
+.search svg { color: var(--muted); }
+.search input { flex: 1; border: 0; background: none; outline: none; font-size: 16px; color: var(--ink); min-width: 0; padding: 10px 0; }
+.segs.months { margin-top: 12px; }
+.block.month { margin-top: 16px; }
+.results { margin: 12px 2px 8px; }

@@ -324,8 +324,9 @@ function viewPlan() {
       <div><b>${sm.testsPassed}/${sm.tests}</b><span>tests passed</span></div>
       <div><b>${Math.min(S.current, 90)}</b><span>today</span></div>
     </div>
-    ${S.current <= 90 ? `<a class="link jump" href="#plan-day-${S.current}" data-act="jump">Jump to today (Day ${S.current}) ${ICON.chev}</a>` : ''}
-    ${L.PHASES.map((p) => `<section class="block"><h2 class="h2">${p.title}</h2><p class="muted small">Days ${p.from}–${p.to}</p><div class="weeks">${weekCards(p)}</div></section>`).join('')}
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="plan-q" type="search" placeholder="Search lessons, e.g. paradiddle" value="${esc(planQuery)}" autocomplete="off" enterkeyhint="search" aria-label="Search lessons"></label>
+    <div id="plan-body">${planBody()}</div>
     <section class="block"><h2 class="h2">Marked too hard or not passed</h2>
       ${sm.weak.length ? `<ul class="links">${sm.weak.map((x) => `<li><a href="#/lesson/${x.day}">Day ${x.day}: ${esc(DATA.lessons[x.day - 1].learn_title)}</a><small>${[x.flagged ? 'flagged for Day 86' : '', x.tooHard ? 'too hard' : ''].filter(Boolean).join(', ')}</small></li>`).join('')}</ul>` : '<p class="muted small">None yet.</p>'}
     </section>
@@ -337,10 +338,29 @@ function viewPlan() {
 // Plan: months, then a collapsible card per week (theme + progress), then a row per day with its lesson headings.
 const ROW_STATUS = { passed: 'Passed', flagged: 'Day 86', repeat: 'Repeat', split: 'Part 2', in_progress: 'Started', skipped: 'Skipped' };
 const planOpen = new Set(); // weeks the person opened this session
+let planMonth = null;          // month tab picked this session (null = the month you're in)
+let planQuery = '';            // Plan search text
 
-function dayRows(from, to) {
+function currentMonth() { return L.phaseOf(Math.min(Math.max(S.current, 1), 90)).id; }
+
+function planBody() {
+  const q = planQuery.trim();
+  if (q) {
+    const hits = L.searchLessons(DATA.lessons, q);
+    return `<p class="muted small results">${hits.length ? `${hits.length} lesson${hits.length === 1 ? '' : 's'} match "${esc(q)}"` : `No lessons match "${esc(q)}". Try one word, like "fill" or "triplets".`}</p>
+      ${hits.length ? dayRows(hits.map((h) => h.day)) : ''}`;
+  }
+  const cur = currentMonth(), m = planMonth || cur, p = L.PHASES[m - 1];
+  const tab = (ph) => `<button class="seg${ph.id === m ? ' on' : ''}" data-act="month" data-m="${ph.id}" ${ph.id === m ? 'aria-current="true"' : ''}>Month ${ph.id}${ph.id === cur && S.current <= 90 ? ' •' : ''}</button>`;
+  return `<nav class="segs months" aria-label="Months">${L.PHASES.map(tab).join('')}</nav>
+    <section class="block month"><h2 class="h2">${p.title.replace(/^Month \d+: /, '')}</h2>
+      <p class="muted small">Days ${p.from}–${p.to}${m !== cur && S.current <= 90 ? ` · <a href="#plan-day-${S.current}" data-act="jump">Back to today (Day ${S.current})</a>` : ''}</p>
+      <div class="weeks">${weekCards(p)}</div></section>`;
+}
+
+function dayRows(days) {
   let out = '<ol class="days">';
-  for (let d = from; d <= to; d++) {
+  for (const d of days) {
     const l = DATA.lessons[d - 1], r = L.dayRec(S, d);
     const isToday = d === S.current && !L.isDone(r);
     const st = isToday ? 'Today' : ROW_STATUS[r.status] || '';
@@ -367,7 +387,7 @@ function weekCards(phase) {
     out += `<details class="weekcard${isNow ? ' now' : ''}" data-week="${w}" ${open ? 'open' : ''}>
       <summary><span class="wk"><b>Week ${w}${isNow ? '<span class="ds s-today">This week</span>' : ''}</b><span class="wt">${L.WEEK_THEMES[w - 1]}</span>
         <small>Days ${a}–${b} · ${passed}/${b - a + 1} passed</small></span><span class="wminis" aria-hidden="true">${minis}</span>${ICON.chev}</summary>
-      ${dayRows(a, b)}</details>`;
+      ${dayRows(Array.from({ length: b - a + 1 }, (_, i) => a + i))}</details>`;
   }
   return out;
 }
@@ -546,7 +566,13 @@ $app.addEventListener('click', (e) => {
     }
     case 'refresher-done': commit({ ...S, refresherDone: true, refresherSeen: true }); go('#/today'); break;
     case 'start': e.preventDefault(); startDay(Number(el.dataset.day)); break;
-    case 'jump': e.preventDefault(); document.getElementById(el.getAttribute('href').slice(1))?.scrollIntoView({ block: 'center' }); break;
+    case 'jump': {
+      e.preventDefault();
+      planMonth = null; planQuery = ''; render();
+      document.getElementById(`plan-day-${S.current}`)?.scrollIntoView({ block: 'center' });
+      break;
+    }
+    case 'month': planMonth = Number(el.dataset.m); render(); break;
     case 'block': setBlock(el.dataset.b); break;
     case 'step': commit(L.toggleStep(S, day, el.dataset.sec, Number(el.dataset.i))); {
       const on = !!L.dayRec(S, day).steps[el.dataset.sec + el.dataset.i];
@@ -621,6 +647,7 @@ $app.addEventListener('toggle', (e) => {
   if (w) { if (e.target.open) planOpen.add(Number(w)); else planOpen.delete(Number(w)); }
 }, true);
 $app.addEventListener('input', (e) => {
+  if (e.target.id === 'plan-q') { planQuery = e.target.value; document.getElementById('plan-body').innerHTML = planBody(); return; }
   if (e.target.name === 'note') {
     const day = currentDay();
     commit(L.saveDraftFeedback(S, day, { ...L.dayRec(S, day).draftFb, note: e.target.value }));
