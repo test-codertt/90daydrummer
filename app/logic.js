@@ -58,26 +58,27 @@ export function dayMinutes(day, type) {
   return w <= 4 ? [60, 75, 90, 105][w - 1] : 120;
 }
 
-// Blocks of a full 2-hour day (from the lessons PDF intro), scaled to today's length.
+// How a lesson day runs: Theory first, then a warm-up (from Day 3, once strokes are learned), then Practical,
+// which ends with a 1-minute check-in survey. Minutes are for a full 2-hour day; shorter days shrink Practical.
 export const FULL_DAY_BLOCKS = [
-  ['Warm-up', 10, '20 full strokes per hand, then singles at 60 BPM.'],
-  ['Learn', 15, "Read today's Learn steps, count or clap it, answer the check question."],
-  ['Hands', 25, "Today's stroke or hand pattern on the snare, 20 times without stopping."],
-  ['Feet', 10, 'Kick and hi-hat pedal drills with the metronome.'],
-  ['Play', 25, "Today's Play steps, built one limb at a time."],
-  ['Fills and reading', 15, ''],
-  ['Music', 15, 'Play along to songs, record yourself.'],
-  ['Log', 5, 'Tempo reached, passed or not, any tension.'],
+  ['Theory', 15, "Today's sections: read them, look at the pictures, answer the check question."],
+  ['Warm-up', 10, '20 full strokes per hand, then singles at 60 BPM (from Day 3).'],
+  ['Practical', 95, "Today's practical sections, one limb at a time, then the quick check-in. Take a 5-minute break every 25–30 minutes."],
 ];
-export const SHORT_DAY_BLOCKS = [
-  ['Warm-up', 5, ''], ['Learn', 10, ''], ['Play', 10, ''], ['Log', 5, ''],
-];
+export const SHORT_DAY_BLOCKS = [['Theory', 10, ''], ['Warm-up', 5, ''], ['Practical', 15, '']];
 
+export function warmUpMinutes(day, short) { return day >= 3 ? (short ? 5 : 10) : 0; }
+
+// Today's plan for one lesson: its real stages and minutes (adds up to the day's length).
 export function dayPlan(day, type, short) {
-  if (short) return { minutes: 30, blocks: SHORT_DAY_BLOCKS.map(([n, m, t]) => ({ name: n, min: m, text: t })) };
-  const minutes = dayMinutes(day, type);
-  const f = minutes / 120;
-  const blocks = FULL_DAY_BLOCKS.map(([n, m, t]) => ({ name: n, min: Math.max(5, Math.round((m * f) / 5) * 5), text: t }));
+  const minutes = short ? 30 : dayMinutes(day, type);
+  const learn = short ? 10 : type === 'Test' ? 10 : 15;
+  const warm = warmUpMinutes(day, short);
+  const blocks = [
+    { id: 'learn', name: 'Theory', min: learn },
+    ...(warm ? [{ id: 'warm', name: 'Warm-up', min: warm }] : []),
+    { id: 'play', name: 'Practical', min: minutes - learn - warm },
+  ];
   return { minutes, blocks };
 }
 
@@ -233,6 +234,12 @@ export function toggleStep(state, day, section, idx) {
 export function revealCheck(state, day) { return withDay(state, day, { checkShown: true }); }
 
 export function saveDraftFeedback(state, day, fb) { return withDay(state, day, { draftFb: fb }); }
+
+// Which slide of the Learn / Play stage you're on (so a lesson reopens where you left it).
+export function setSlide(state, day, section, index) {
+  const r = dayRec(state, day);
+  return withDay(state, day, { slide: { ...(r.slide || {}), [section]: Math.max(0, index | 0) } });
+}
 
 // ---------- finishing a lesson: the feedback rules
 

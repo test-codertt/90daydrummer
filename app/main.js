@@ -8,7 +8,7 @@ import * as Sync from './sync.js';
 export const VERSION = '0.1.0';
 
 let S = Store.load();
-let DATA = null, KIT = {}, VIS = new Map();
+let DATA = null, KIT = {}, VIS = new Map(), SEC = {};
 const quiz = { step: 0 }; // onboarding: 0 = welcome, 1 = kit
 const $app = document.getElementById('app');
 
@@ -42,7 +42,7 @@ const ICON = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M8 5.5v13l11-6.5z"/></svg>',
   stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>',
-  lesson: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>', // music note (after Lucide, ISC)
+  lesson: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="fill" d="M10 8.3v7.4l6.2-3.7z"/></svg>', // play
   search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -52,8 +52,8 @@ const ICON = {
 // ---------- content
 
 async function loadContent() {
-  const [d, k] = await Promise.all([fetch('content/lessons.json').then((r) => r.json()), fetch('content/kit_general.json').then((r) => r.json())]);
-  DATA = d; KIT = k;
+  const [d, k, sec] = await Promise.all(['content/lessons.json', 'content/kit_general.json', 'content/sections.json'].map((u) => fetch(u).then((r) => r.json())));
+  DATA = d; KIT = k; SEC = sec;
   for (const l of DATA.lessons) for (const v of L.lessonVisuals(l)) if (!VIS.has(v.src)) VIS.set(v.src, v);
   for (const v of DATA.rhythms) VIS.set(v.src, v);
 }
@@ -131,14 +131,6 @@ function figure(v, i, { bpm = null, playable = true } = {}) {
   </figure>`;
 }
 
-function stepList(items, day, sec) {
-  const r = L.dayRec(S, day);
-  return `<ol class="steps">${items.map((t, i) => {
-    const on = !!r.steps[sec + i];
-    return `<li><button class="step${on ? ' on' : ''}" data-act="step" data-sec="${sec}" data-i="${i}" aria-pressed="${on}"><span class="tick">${ICON.check}</span><span class="num">${i + 1}</span><span class="txt">${esc(t)}</span></button></li>`;
-  }).join('')}</ol>`;
-}
-
 // ---------- screens: onboarding
 
 function viewStart() {
@@ -197,71 +189,106 @@ function todayCard() {
       <p class="eyebrow">Today · Day <b>${d}</b> of 90${tag ? ` · <span class="tag">${tag}</span>` : ''}</p>
       <div class="meta"><span class="chip t-${l.type.toLowerCase()}">${typeName}</span><span class="chip">${plan.minutes} min</span></div>
       <div class="titles">
-        <p class="label">Learn</p><p class="title">${esc(l.learn_title)}</p>
-        <p class="label">Play</p><p class="title">${esc(l.play_title)}</p>
+        <p class="label">Theory</p><p class="title">${esc(l.learn_title)}</p>
+        <p class="label">Practical</p><p class="title">${esc(l.play_title)}</p>
       </div>
       ${done ? `<p class="done-note">${ICON.check} Done for today. Rest is part of practice.</p>` : ''}
       ${!S.refresherDone ? '<a class="btn primary big" href="#/refresher">Start with the 5-minute refresher</a>'
-        : `<button class="btn ${done ? 'secondary' : 'primary'} big" data-act="start" data-day="${d}">${inProg ? `Continue (${r.block === 'learn' ? 'Learn' : r.block === 'play' ? 'Play' : 'Check-in'})` : done ? `Start Day ${d} early` : 'Start'}</button>`}
-      <label class="switch"><input type="checkbox" data-act="short" ${short ? 'checked' : ''}><span class="track"></span><span>Only 30 minutes?<small>${short ? 'Warm-up 5 · Learn 10 · Play 10 · Log 5' : 'Use the short version of today'}</small></span></label>
+        : `<button class="btn ${done ? 'secondary' : 'primary'} big" data-act="start" data-day="${d}">${inProg ? `Continue (${r.block === 'learn' ? 'Theory' : 'Practical'})` : done ? `Start Day ${d} early` : 'Start'}</button>`}
+      <label class="switch"><input type="checkbox" data-act="short" ${short ? 'checked' : ''}><span class="track"></span><span>Only 30 minutes?<small>${short ? 'Theory 10 · Warm-up 5 · Practical 15' : 'Use the short version of today'}</small></span></label>
       ${tally}
     </section>`;
 }
 
 // ---------- Lesson
 
+// A lesson = two stages (Theory, Practical), each a row of slides you move through with the arrows.
+// The check-in survey pops up when you finish the last Practical slide.
+function sectionsFor(l, part) {
+  const authored = SEC[l.day] && SEC[l.day][part];
+  if (authored) return authored.map((x) => ({ title: x.title, outcome: x.outcome, points: x.steps.map((i) => l[part][i]), vis: (x.vis || []).map((i) => (l.vis[part] || [])[i]) }));
+  return [{ title: part === 'learn' ? l.learn_title : l.play_title, outcome: null, points: l[part], vis: l.vis[part] || [] }];
+}
+
+function lessonSlides(l) {
+  const plan = L.dayPlan(l.day, l.type, S.settings.short);
+  const theory = [{ kind: 'overview', plan }, ...sectionsFor(l, 'learn').map((x) => ({ kind: 'section', ...x })), { kind: 'check' }];
+  const warm = plan.blocks.find((b) => b.id === 'warm');
+  const practical = [...(warm ? [{ kind: 'warm', min: warm.min }] : []), ...sectionsFor(l, 'play').map((x) => ({ kind: 'section', ...x })), { kind: 'finish' }];
+  return { learn: theory, play: practical };
+}
+
 function viewLesson(day) {
   const l = lesson(day);
   if (!l) return viewNotFound();
   const r = L.dayRec(S, day);
   const block = r.block && r.status !== 'todo' && r.status !== 'skipped' ? r.block : 'learn';
+  const slides = lessonSlides(l);
   const plan = L.dayPlan(day, l.type, S.settings.short);
-  const seg = (b, t, n) => `<button class="seg${block === b ? ' on' : ''}" data-act="block" data-b="${b}" ${block === b ? 'aria-current="step"' : ''}><span>${n}</span>${t}</button>`;
+  const stage = block === 'learn' ? 'learn' : 'play';
+  const idxOf = (part) => Math.min((r.slide && r.slide[part]) || 0, slides[part].length - 1);
+  const total = slides.learn.length + slides.play.length;
+  const pos = block === 'result' || block === 'feedback' ? total : stage === 'learn' ? idxOf('learn') + 1 : slides.learn.length + idxOf('play') + 1;
+  const seg = (b, t, n) => `<button class="seg${stage === b ? ' on' : ''}" data-act="block" data-b="${b}" ${stage === b ? 'aria-current="step"' : ''}><span>${n}</span>${t}</button>`;
   const head = `<div class="lesson-head">
     <p class="eyebrow">Day ${day} · ${{ Full: 'Full day', Light: 'Review day', Test: 'Test day' }[l.type]} · ${plan.minutes} min${L.dayLabel(r) ? ` · <span class="tag">${L.dayLabel(r)}</span>` : ''}</p>
-    ${block !== 'result' ? `<nav class="segs" aria-label="Lesson steps">${seg('learn', 'Learn', 1)}${seg('play', 'Play', 2)}${seg('feedback', 'Check-in', 3)}</nav>` : ''}
+    <div class="lesson-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${pos}"><i style="width:${Math.round((100 * pos) / total)}%"></i></div>
+    ${block !== 'result' ? `<nav class="segs two-seg" aria-label="Lesson stages">${seg('learn', 'Theory', 1)}${seg('play', 'Practical', 2)}</nav>` : ''}
   </div>`;
-  let body = '';
-  if (block === 'learn') body = learnBlock(l, r, plan);
-  else if (block === 'play') body = playBlock(l);
-  else if (block === 'feedback') body = feedbackBlock(l, r);
-  else body = resultBlock(l, r);
+  const body = block === 'result' ? resultBlock(l, r)
+    : stageView(l, r, stage, slides[stage], idxOf(stage)) + (block === 'feedback' ? feedbackModal(l, r) : '');
   return shell('lesson', head + body, { header: topbar(`Day ${day}`, { back: '#/today' }) });
 }
 
-function learnBlock(l, r, plan) {
-  const vis = (l.vis.learn || []).map((v, i) => figure(v, 'l' + i)).join('');
-  const weak = (l.day === 86 || l.day === 88) ? weakCard() : '';
-  return `
-    <details class="plan-card"><summary>Today's plan: ${plan.minutes} min <small>Take a 5-minute break every 25–30 min</small></summary>
-      <ol class="blocks">${plan.blocks.map((b) => `<li><b>${b.name}</b><span>${b.min} min</span>${b.text ? `<small>${esc(b.text)}</small>` : ''}</li>`).join('')}</ol></details>
-    <p class="warm">Warm-up first (${plan.blocks[0].min} min): 20 full strokes per hand, then singles at 60 BPM.</p>
-    <h2 class="h1">${esc(l.learn_title)}</h2>
-    ${weak}
-    ${stepList(l.learn, l.day, 'learn')}
-    ${vis}
-    <section class="check-q"><p class="label">Check</p><p class="strong">${esc(l.check[0])}</p>
-      ${r.checkShown ? `<p class="answer">${esc(l.check[1])}</p>` : '<button class="btn secondary" data-act="reveal">Show answer</button>'}</section>
-    <button class="btn primary big" data-act="block" data-b="play">Next: Play</button>
-    ${l.day > S.current && S.current <= 90 && !L.isDone(r) ? `<section class="card skip-ahead"><p class="label">Already know this?</p><p class="muted small">Make Day ${l.day} your current day. Days ${S.current}–${l.day - 1} are marked skipped and stay open.</p><button class="btn secondary" data-act="skip-to" data-day="${l.day}">Start the course from Day ${l.day}</button></section>` : ''}`;
+function stageView(l, r, stage, list, i) {
+  const sl = list[i], last = i === list.length - 1, first = i === 0;
+  const name = stage === 'learn' ? 'Theory' : 'Practical';
+  const secs = list.filter((x) => x.kind === 'section');
+  const fig = (v, n) => figure(v, `s${stage[0]}${i}_${n}`);
+  let html;
+  if (sl.kind === 'overview') {
+    const p = sl.plan;
+    html = `<p class="eyebrow">${name} · Today's plan</p><h2 class="h1">${esc(l.learn_title)}</h2>
+      <ol class="blocks today-plan">${p.blocks.map((b) => `<li><b>${b.name}</b><span>${b.min} min</span><small>${b.id === 'learn' ? esc(l.learn_title) : b.id === 'warm' ? 'Loosen up your hands' : esc(l.play_title)}</small></li>`).join('')}</ol>
+      <p class="muted small">${p.minutes} min in total, ending with a 1-minute check-in. Take a 5-minute break every 25–30 minutes.</p>
+      <section class="card pass"><p class="label">Today's goal</p><p>${esc(l.pass_)}</p></section>
+      ${l.type === 'Test' ? '<p class="note">Test day: record a video of yourself. You\'ll compare it later.</p>' : ''}
+      ${(l.day === 86 || l.day === 88) ? weakCard() : ''}
+      ${l.day > S.current && S.current <= 90 && !L.isDone(r) ? `<section class="card skip-ahead"><p class="label">Already know this?</p><p class="muted small">Make Day ${l.day} your current day. Days ${S.current}–${l.day - 1} are marked skipped and stay open.</p><button class="btn secondary" data-act="skip-to" data-day="${l.day}">Start the course from Day ${l.day}</button></section>` : ''}`;
+  } else if (sl.kind === 'section') {
+    html = `<p class="eyebrow">${name} · ${secs.indexOf(sl) + 1} of ${secs.length}</p><h2 class="h1">${esc(sl.title)}</h2>
+      ${sl.outcome ? `<p class="outcome"><b>You'll be able to:</b> ${esc(sl.outcome)}</p>` : ''}
+      <ul class="points">${sl.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      ${sl.vis.map(fig).join('')}`;
+  } else if (sl.kind === 'check') {
+    html = `<p class="eyebrow">${name} · Check</p><h2 class="h1">Quick check</h2>
+      <section class="check-q"><p class="strong">${esc(l.check[0])}</p>
+      ${r.checkShown ? `<p class="answer">${esc(l.check[1])}</p>` : '<button class="btn secondary" data-act="reveal">Show answer</button>'}</section>`;
+  } else if (sl.kind === 'warm') {
+    html = `<p class="eyebrow">${name} · Warm-up</p><h2 class="h1">Warm-up</h2>
+      <p class="outcome"><b>You'll be able to:</b> start playing with loose, ready hands.</p>
+      <ul class="points"><li>20 full strokes with each hand.</li><li>Then singles (R L R L) at 60 BPM.</li><li>About ${sl.min} minutes.</li></ul>`;
+  } else {
+    html = `<p class="eyebrow">${name} · Finish</p><h2 class="h1">${esc(l.play_title)}</h2>
+      <section class="card pass"><p class="label">Pass</p><p>${esc(l.pass_)}</p></section>
+      <section class="card mistake"><p class="label">Common mistake</p><p>${esc(l.mistake)}</p></section>
+      ${l.type === 'Test' ? '<p class="note">Test day: record a video of yourself. You\'ll compare it later.</p>' : ''}
+      <p class="src">Sources: ${esc(l.src)}</p>`;
+  }
+  const nextBtn = !last ? `<button class="btn primary" data-act="slide" data-d="1">Next ${ICON.chev}</button>`
+    : stage === 'learn' ? `<button class="btn primary" data-act="to-stage" data-b="play">Practical ${ICON.chev}</button>`
+    : '<button class="btn primary" data-act="block" data-b="feedback">Finish lesson</button>';
+  const backBtn = !first ? `<button class="btn secondary" data-act="slide" data-d="-1" aria-label="Previous">${ICON.back}</button>`
+    : stage === 'play' ? `<button class="btn secondary" data-act="to-stage" data-b="learn" data-end="1" aria-label="Back to Theory">${ICON.back}</button>`
+    : '<span></span>';
+  return `<article class="slide" data-stage="${stage}">${html}</article>
+    <nav class="slide-nav" aria-label="Slides">${backBtn}<span class="slide-count">${i + 1} / ${list.length}</span>${nextBtn}</nav>`;
 }
 
 function weakCard() {
+
   const w = L.weakSpots(S);
   return `<section class="card weak"><p class="label">Your weak spots</p>${w.length ? `<ul class="links">${w.map((x) => `<li><a href="#/lesson/${x.day}">Day ${x.day}: ${esc(DATA.lessons[x.day - 1].learn_title)}</a><small>${[x.flagged ? 'not passed' : '', x.tooHard ? 'too hard' : ''].filter(Boolean).join(', ')}</small></li>`).join('')}</ul>` : '<p class="muted small">Nothing flagged so far. Use your mock exam video to pick the 3 weakest items.</p>'}</section>`;
-}
-
-function playBlock(l) {
-  const vis = (l.vis.play || []).map((v, i) => figure(v, 'y' + i)).join('');
-  return `
-    <h2 class="h1">${esc(l.play_title)}</h2>
-    ${l.type === 'Test' ? '<p class="note">Test day: record a video of yourself. You\'ll compare it later.</p>' : ''}
-    ${vis}
-    ${stepList(l.play, l.day, 'play')}
-    <section class="card pass"><p class="label">Pass</p><p>${esc(l.pass_)}</p></section>
-    <section class="card mistake"><p class="label">Common mistake</p><p>${esc(l.mistake)}</p></section>
-    <button class="btn primary big" data-act="block" data-b="feedback">Done: how did it go?</button>
-    <p class="src">Sources: ${esc(l.src)}</p>`;
 }
 
 const FB_ROWS = [
@@ -270,22 +297,24 @@ const FB_ROWS = [
   ['time', 'Time', [['enough', 'Enough'], ['more', 'Needed more time']]],
 ];
 
-function feedbackBlock(l, r) {
+// The check-in survey: pops up over the last Practical slide.
+function feedbackModal(l, r) {
   const fb = r.draftFb || {};
   const complete = FB_ROWS.every(([k]) => fb[k]);
-  return `
-    <h2 class="h1">How did it go?</h2>
-    <p class="muted">Tick one in each row.</p>
+  return `<div class="modal-back"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+    <div class="modal-head"><h2 class="h1" id="fb-title">How did it go?</h2><button class="icon-btn sm" data-act="block" data-b="play" aria-label="Close">${ICON.close}</button></div>
+    <p class="muted small">Tick one in each row.</p>
     <form class="fb" data-form="fb">
       ${FB_ROWS.map(([k, t, opts]) => `<fieldset><legend>${t}</legend><div class="opts">${opts.map(([v, lab]) => `<label class="opt"><input type="radio" name="${k}" value="${v}" ${fb[k] === v ? 'checked' : ''}><span>${lab}</span></label>`).join('')}</div></fieldset>`).join('')}
-      ${fb.instructions === 'more' ? `<label class="field"><span>Which step was unclear? (optional)</span><input type="text" name="note" maxlength="200" value="${esc(fb.note || '')}" placeholder="e.g. Play step 3"></label>` : ''}
+      ${fb.instructions === 'more' ? `<label class="field"><span>Which part was unclear? (optional)</span><input type="text" name="note" maxlength="200" value="${esc(fb.note || '')}" placeholder="e.g. Practical: Hi-hat + kick"></label>` : ''}
     </form>
     <section class="card pass"><p class="label">Did you pass?</p><p>${esc(l.pass_)}</p></section>
     <div class="two">
       <button class="btn primary big" data-act="finish" data-v="passed" ${complete ? '' : 'disabled'}>Passed</button>
       <button class="btn secondary big" data-act="finish" data-v="notyet" ${complete ? '' : 'disabled'}>Not yet</button>
     </div>
-    ${complete ? '' : '<p class="muted small center">Answer all three rows first.</p>'}`;
+    ${complete ? '' : '<p class="muted small center">Answer all three rows first.</p>'}
+  </div></div>`;
 }
 
 let lastAdvice = null;
@@ -392,7 +421,7 @@ function dayRows(days) {
     out += `<li id="plan-day-${d}"><a class="dayrow${isToday ? ' today' : ''}" href="#/lesson/${d}">
       <span class="pad mini t-${l.type.toLowerCase()} ${statusOf(d)}" aria-hidden="true"></span>
       <span class="dn">Day ${d}${type ? `<small class="ty t-${l.type.toLowerCase()}">${type}</small>` : ''}</span>
-      <span class="dt"><b>${esc(l.learn_title)}</b><small>Play: ${esc(l.play_title)}</small></span>
+      <span class="dt"><b>${esc(l.learn_title)}</b><small>Practical: ${esc(l.play_title)}</small></span>
       ${st ? `<span class="ds s-${isToday ? 'today' : r.status}">${st}</span>` : ''}${r.tooHard ? '<span class="ds s-hard">Too hard</span>' : ''}
     </a></li>`;
   }
@@ -510,7 +539,6 @@ function viewSettings() {
   const k = S.settings.kit, th = S.settings.theme;
   const radio = (name, v, t, cur) => `<label class="opt"><input type="radio" name="${name}" value="${v}" ${cur === v ? 'checked' : ''} data-act="${name}"><span>${t}</span></label>`;
   return shell('', `
-    ${syncSection()}
     <section class="block"><h2 class="h2">Your kit</h2><div class="opts stack">${radio('kitset', 'td1', 'Roland TD-1', k)}${radio('kitset', 'ekit', 'Another electronic kit', k)}${radio('kitset', 'acoustic', 'Acoustic kit or practice pad', k)}</div>
       <p class="muted small">TD-1 users see the Coach-mode and button steps. Other kits get general steps.</p></section>
     <section class="block"><h2 class="h2">Look</h2><div class="opts">${radio('theme', 'system', 'System', th)}${radio('theme', 'light', 'Light', th)}${radio('theme', 'dark', 'Dark', th)}</div></section>
@@ -518,6 +546,7 @@ function viewSettings() {
       <button class="btn danger" data-act="reset">Reset all progress</button></section>
     <section class="block"><h2 class="h2">Sound</h2><p class="muted small">"Hear it" plays each bar with built-in drum sounds and a soft click on each beat. No sound on iPhone? Check the silent switch and the volume. For practice, use your kit's own metronome at the BPM shown.</p></section>
     <section class="block"><h2 class="h2">About</h2><p class="muted small">Drum 90 v${VERSION}. Free, works offline, account optional. App code: MIT licence. Lesson content: © the author.</p></section>
+    ${syncSection()}
     ${accountSection()}`,
   { header: topbar('Settings', { back: '#/today' }) });
 }
@@ -576,6 +605,27 @@ function setBlock(b) {
 }
 
 
+function moveSlide(d) {
+  const day = currentDay(), l = lesson(day), r = L.dayRec(S, day);
+  const stage = r.block === 'play' ? 'play' : 'learn';
+  const list = lessonSlides(l)[stage];
+  const i = Math.min(Math.max(((r.slide && r.slide[stage]) || 0) + d, 0), list.length - 1);
+  if (!r.block || r.status === 'todo' || r.status === 'skipped') commit(L.openLesson(S, day));
+  commit(L.setSlide(S, day, stage, i));
+  render(); window.scrollTo(0, 0);
+}
+
+// Swipe left/right on a slide = next/previous.
+let touch = null;
+$app.addEventListener('touchstart', (e) => { if (e.target.closest('.slide')) touch = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+$app.addEventListener('touchend', (e) => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y; touch = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const btn = document.querySelector(dx < 0 ? '.slide-nav .btn.primary' : '.slide-nav .btn.secondary');
+  if (btn) btn.click();
+}, { passive: true });
+
 function startPlay(el) {
   const v = VIS.get(el.dataset.src), id = el.dataset.id;
   const cells = document.querySelectorAll(`#${id}-c span`);
@@ -616,10 +666,12 @@ $app.addEventListener('click', (e) => {
     case 'refresher-done': commit({ ...S, refresherDone: true, refresherSeen: true }); go('#/today'); break;
     case 'start': e.preventDefault(); startDay(Number(el.dataset.day)); break;
     case 'block': setBlock(el.dataset.b); break;
-    case 'step': commit(L.toggleStep(S, day, el.dataset.sec, Number(el.dataset.i))); {
-      const on = !!L.dayRec(S, day).steps[el.dataset.sec + el.dataset.i];
-      el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on));
-    } break;
+    case 'slide': moveSlide(Number(el.dataset.d)); break;
+    case 'to-stage': {
+      const b = el.dataset.b;
+      commit(L.setSlide(S, day, b, el.dataset.end ? lessonSlides(lesson(day))[b].length - 1 : 0));
+      setBlock(b); break;
+    }
     case 'reveal': commit(L.revealCheck(S, day)); render(); break;
     case 'finish': {
       const r = L.dayRec(S, day);

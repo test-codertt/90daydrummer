@@ -1,0 +1,84 @@
+{
+ "_about": "Lesson sections: each Learn/Play stage split into headed sections with a learning outcome. steps = indexes into the lesson's learn[]/play[] (every step used once); vis = indexes into vis.learn/vis.play. Days without an entry show each stage as one section. Wording only restates the lesson's own content.",
+ "1": {
+  "learn": [
+   {"title": "The drums", "outcome": "Name the kick, snare and toms, and say what each one does.", "steps": [0, 1, 3], "vis": [0]},
+   {"title": "The cymbals", "outcome": "Tell the hi-hat, ride and crash apart, and know which foot works the hi-hat.", "steps": [2, 4]},
+   {"title": "The module", "outcome": "Know what the module does and switch the kit on safely.", "steps": [5]}
+  ],
+  "play": [
+   {"title": "Seat and pedals", "outcome": "Set the throne and both pedals so you sit balanced, with no twist.", "steps": [0, 1, 2], "vis": [0]},
+   {"title": "Pads and headphones", "outcome": "Put every pad within easy reach and set a safe volume.", "steps": [3, 4, 5]},
+   {"title": "Name every pad", "outcome": "Find and name all 8 pads with your eyes closed.", "steps": [6]}
+  ]
+ },
+ "2": {
+  "learn": [
+   {"title": "Choose your sticks", "outcome": "Pick the right stick size for you.", "steps": [0]},
+   {"title": "Find the fulcrum", "outcome": "Find the stick's balance point and pinch it there.", "steps": [1, 2], "vis": [0]},
+   {"title": "Shape the grip", "outcome": "Hold both sticks the same relaxed way, palms at about 45°.", "steps": [3, 4, 5], "vis": [1]},
+   {"title": "Drop test", "outcome": "Check your grip is loose enough: the stick bounces 3 or more times.", "steps": [6]}
+  ],
+  "play": [
+   {"title": "The full stroke", "outcome": "Play a stroke that starts high and bounces back up on its own.", "steps": [0, 1, 3], "vis": [0]},
+   {"title": "Each hand", "outcome": "Play 20 even full strokes with each hand.", "steps": [2]}
+  ]
+ },
+ "3": {
+  "learn": [
+   {"title": "Pulse and tempo", "outcome": "Explain what the pulse is and what BPM means.", "steps": [0, 1]},
+   {"title": "The metronome", "outcome": "Switch on a metronome to play along with.", "steps": [2]},
+   {"title": "The tempo rule", "outcome": "Know when you're allowed to speed up.", "steps": [3]}
+  ],
+  "play": [
+   {"title": "Strokes on the click", "outcome": "Play one full stroke per click with each hand, counting aloud.", "steps": [0, 1, 2], "vis": [0]},
+   {"title": "Timing check", "outcome": "Measure how close your strokes land to the click.", "steps": [3]}
+  ]
+ },
+ "4": {
+  "learn": [
+   {"title": "Bars and 4/4", "outcome": "Explain what a bar is and what 4/4 means.", "steps": [0, 3]},
+   {"title": "Quarter notes and rests", "outcome": "Count quarter notes and quarter rests.", "steps": [1, 2], "vis": [0]}
+  ],
+  "play": [
+   {"title": "Singles", "outcome": "Play single strokes R L R L on the click for 2 minutes.", "steps": [0], "vis": [0]},
+   {"title": "Kick, heel down", "outcome": "Play the kick once per click with your heel down.", "steps": [1], "vis": [1]},
+   {"title": "Count the chart", "outcome": "Clap and count a row of quarter notes.", "steps": [2, 3]}
+  ]
+ },
+ "5": {
+  "learn": [
+   {"title": "The staff", "outcome": "Explain how the staff shows which drum to hit, and when.", "steps": [0, 2]},
+   {"title": "Where each drum sits", "outcome": "Find the hi-hat, snare and kick on the staff.", "steps": [1], "vis": [0]},
+   {"title": "Sticking letters", "outcome": "Read the R and L letters under the notes.", "steps": [3]},
+   {"title": "Read the worked example", "outcome": "Name every mark on a real example.", "steps": [4]}
+  ],
+  "play": [
+   {"title": "Hi-hat + kick", "outcome": "Land the hi-hat and kick exactly together.", "steps": [0, 1], "vis": [0]},
+   {"title": "Hi-hat + snare", "outcome": "Land the hi-hat and snare exactly together.", "steps": [2], "vis": [1]},
+   {"title": "Kick and snare", "outcome": "Alternate kick and snare on the click.", "steps": [3, 4], "vis": [2]}
+  ]
+ },
+ "6": {
+  "learn": [
+   {"title": "One limb at a time", "outcome": "Know how to build any beat one limb at a time.", "steps": [0]},
+   {"title": "The rock beat", "outcome": "Say where the hi-hat, kick and snare go in a rock beat.", "steps": [1, 2]},
+   {"title": "Read it in the grid", "outcome": "Read the beat in the Starter Sheet grid.", "steps": [3]}
+  ],
+  "play": [
+   {"title": "Step 1: hi-hat", "outcome": "Keep the hi-hat steady on every beat.", "steps": [0, 1], "vis": [0]},
+   {"title": "Step 2: add the kick", "outcome": "Add the kick on 1 and 3 without losing the hi-hat.", "steps": [2], "vis": [1]},
+   {"title": "Step 3: add the snare", "outcome": "Play your first full rock beat.", "steps": [3, 4], "vis": [2]}
+  ]
+ },
+ "7": {
+  "learn": [
+   {"title": "Theory quiz", "outcome": "Answer 5 questions on the kit, tempo and reading.", "steps": [0, 1, 2]}
+  ],
+  "play": [
+   {"title": "Setup check", "outcome": "Prove your throne height lets you balance.", "steps": [0]},
+   {"title": "Play test", "outcome": "Play your beat for 1 minute at 60 BPM, then at 65.", "steps": [1, 2], "vis": [0]},
+   {"title": "Save your video", "outcome": "Keep a recording to compare on Day 90.", "steps": [3]}
+  ]
+ }
+}

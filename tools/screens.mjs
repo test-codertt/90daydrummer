@@ -84,16 +84,26 @@ async function run(theme) {
     await page.goto(BASE + '#/today'); await page.waitForSelector('.hero');
     await shot('06-today-first');
 
-    // ---- one full lesson: learn -> play -> check-in -> result, with a reload in the middle (resume)
+    // ---- one full lesson: Theory slides -> Practical slides -> check-in pop-up -> result, with a reload in the middle (resume)
+    const next = '.slide-nav [data-act=slide][data-d="1"]';
+    const nextUntil = async (sel) => { for (let i = 0; i < 15 && !(await page.locator(sel).count()); i++) await page.click(next); };
     await click('[data-act=start]');
-    await page.waitForSelector('.steps');
-    await click('[data-act=step][data-sec=learn][data-i="0"]');
+    await page.waitForSelector('.slide');
+    ok(`${tag}: lesson opens on today's plan`, (await page.textContent('.slide .eyebrow')).includes("Today's plan"));
+    ok(`${tag}: lesson progress bar shown`, await page.locator('.lesson-progress').count() === 1);
+    await shot('07-lesson-theory');
+    await page.click(next);
+    ok(`${tag}: a theory section has a heading`, (await page.textContent('.slide .eyebrow')).includes('Theory · 1 of'));
+    await nextUntil('[data-act=reveal]');
     await click('[data-act=reveal]');
-    await shot('07-lesson-learn');
-    await click('[data-act=block][data-b=play]');
+    ok(`${tag}: check answer revealed`, await page.locator('.check-q .answer').count() === 1);
+    await click('[data-act=to-stage][data-b=play]');
+    await page.click(next);
+    const countBefore = await page.textContent('.slide-count');
     await page.reload();
     await page.waitForSelector('.segs');
-    ok(`${tag}: resumes at Play after reload`, (await page.textContent('.seg.on')).includes('Play'));
+    ok(`${tag}: resumes on the same Practical slide after reload`, (await page.textContent('.seg.on')).includes('Practical') && (await page.textContent('.slide-count')) === countBefore);
+    await nextUntil('.play-btn');
     await page.click('[data-act=play]');
     ok(`${tag}: count highlight moves`, await page.waitForSelector('.counts .hit', { timeout: 3000 }).then(() => true, () => false));
     const bpm0 = Number(await page.textContent('.player .bpm b'));
@@ -104,14 +114,17 @@ async function run(theme) {
     await page.reload(); await page.waitForSelector('.player');
     ok(`${tag}: chosen tempo is remembered`, Number(await page.textContent('.player .bpm b')) === bpm0 + 5);
     await page.click('[data-act=play]');
-    await shot('08-lesson-play');
+    await shot('08-lesson-practical');
     await page.click('[data-act=play]');
+    await nextUntil('[data-act=block][data-b=feedback]');
     await click('[data-act=block][data-b=feedback]');
+    await page.waitForSelector('.modal');
+    ok(`${tag}: check-in opens as a pop-up`, await page.locator('.modal [data-act=finish]').count() === 2);
     ok(`${tag}: finish disabled until 3 rows`, await page.locator('[data-act=finish][data-v=passed]').isDisabled());
     await page.check('input[name=difficulty][value=easy]');
     await page.check('input[name=instructions][value=more]');
     await page.check('input[name=time][value=enough]');
-    await page.fill('input[name=note]', 'Play step 2');
+    await page.fill('input[name=note]', 'Practical: stroke drills');
     await shot('09-checkin');
     await click('[data-act=finish][data-v=passed]');
     await page.waitForSelector('.result');
@@ -171,12 +184,14 @@ async function run(theme) {
     ok(`${tag}: Day 86 lists weak spots`, (await page.textContent('.weak')).includes('Day 15'));
     await shot('15-day86-weak');
     // a skipped day opens fine
-    await page.goto(BASE + '#/lesson/2'); await page.waitForSelector('.steps');
-    ok(`${tag}: skipped Day 2 opens`, (await page.textContent('.h1')).includes('Holding the sticks'));
+    await page.goto(BASE + '#/lesson/2'); await page.waitForSelector('.slide');
+    ok(`${tag}: skipped Day 2 opens`, (await page.textContent('.slide .h1')).includes('Holding the sticks'));
     // non-TD-1 kit gets general steps
     await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('drum90.progress.v1')); s.settings.kit = 'acoustic'; localStorage.setItem('drum90.progress.v1', JSON.stringify(s)); });
-    await page.goto(BASE + '#/lesson/3'); await page.reload(); await page.waitForSelector('.steps');
-    ok(`${tag}: acoustic kit has no Coach steps on Day 3`, !(await page.textContent('main')).includes('Coach'));
+    await page.goto(BASE + '#/lesson/3'); await page.reload(); await page.waitForSelector('.slide');
+    await click('.segs [data-act=block][data-b=play]');
+    await nextUntil('text=Timing check');
+    ok(`${tag}: acoustic kit has no Coach steps on Day 3`, (await page.textContent('.slide')).includes('record yourself') && !(await page.textContent('.slide')).includes('Coach'));
 
     // ---- offline: service worker serves everything
     if (tag === 'phone') {
@@ -186,8 +201,9 @@ async function run(theme) {
       await ctx.setOffline(true);
       await page.reload(); await page.waitForSelector('.hero');
       await shot('17-offline-today');
-      await page.goto(BASE + '#/lesson/24'); await page.waitForSelector('.steps');
-      await click('[data-act=block][data-b=play]');
+      await page.goto(BASE + '#/lesson/24'); await page.waitForSelector('.slide');
+      await click('.segs [data-act=block][data-b=play]');
+      await nextUntil('.vis img');
       await page.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }); })));
       const broken = await page.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length);
       ok(`${theme}: offline lesson images load`, broken === 0);

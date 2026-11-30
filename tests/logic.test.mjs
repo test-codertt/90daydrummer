@@ -40,6 +40,14 @@ test('day minutes follow the caps', () => {
   assert.equal(L.dayPlan(40, 'Full', true).minutes, 30);
   assert.equal(L.dayPlan(40, 'Full', true).blocks.reduce((a, b) => a + b.min, 0), 30);
   assert.equal(L.dayPlan(40, 'Full', false).blocks.reduce((a, b) => a + b.min, 0), 120);
+  // theory first, warm-up only once strokes are learned (Day 3+), every day adds up
+  assert.deepEqual(L.dayPlan(1, 'Full', false).blocks.map((b) => b.id), ['learn', 'play']);
+  assert.deepEqual(L.dayPlan(3, 'Full', false).blocks.map((b) => b.id), ['learn', 'warm', 'play']);
+  for (const l of DATA.lessons) for (const short of [false, true]) {
+    const p = L.dayPlan(l.day, l.type, short);
+    assert.equal(p.blocks.reduce((a, b) => a + b.min, 0), p.minutes, `day ${l.day}`);
+    assert.ok(p.blocks.every((b) => b.min > 0));
+  }
 });
 
 // ---------- start / skip ahead
@@ -350,4 +358,30 @@ test('setTempo: saves, clamps to 30-200, keeps best, and the pass rule carries o
   s = finish(s, 8, 'passed').state;
   assert.equal(L.tempoFor(s, k), 77);
   assert.equal(s.tempos[k].best, 72);
+});
+
+test('setSlide remembers the slide per stage', () => {
+  let s = L.setSlide(fresh(), 5, 'learn', 3);
+  s = L.setSlide(s, 5, 'play', 2);
+  assert.deepEqual(L.dayRec(s, 5).slide, { learn: 3, play: 2 });
+});
+
+// ---------- lesson sections (content/sections.json)
+test('sections: every step used exactly once, visuals valid, headings and outcomes present', () => {
+  const SEC = JSON.parse(readFileSync(new URL('../content/sections.json', import.meta.url)));
+  for (const [day, sec] of Object.entries(SEC)) {
+    if (day.startsWith('_')) continue;
+    const l = lesson(Number(day));
+    for (const part of ['learn', 'play']) {
+      const used = sec[part].flatMap((x) => x.steps).sort((a, b) => a - b);
+      assert.deepEqual(used, l[part].map((_, i) => i), `day ${day} ${part} steps`);
+      for (const x of sec[part]) {
+        assert.ok(x.title && x.title.length <= 40, `day ${day} title`);
+        assert.ok(x.outcome && x.outcome.length > 10, `day ${day} outcome`);
+        for (const v of x.vis || []) assert.ok((l.vis[part] || [])[v], `day ${day} ${part} vis ${v}`);
+      }
+      const shown = new Set(sec[part].flatMap((x) => x.vis || []));
+      (l.vis[part] || []).forEach((_, i) => assert.ok(shown.has(i), `day ${day} ${part} vis ${i} not shown`));
+    }
+  }
 });

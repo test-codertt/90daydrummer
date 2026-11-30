@@ -88,7 +88,7 @@ export const GUIDE = [
         'Too easy: go up 5 BPM, or start the next day\'s lesson early.',
         'Just right: carry on to the next day.',
         'Too hard: repeat it tomorrow 10 BPM slower (at most twice), then move on and revisit on Day 86.',
-        'Needed more instructions: note which step, reread "How to read the bars", and watch a free video on that topic.',
+        'Needed more instructions: note which part, reread "How to read the bars", and watch a free video on that topic.',
         'Needed more time: split it across two days; keep the 5-minute breaks. Same box 3 days in a row? Use the 30-minute day.',
       ]],
       ['h', 'Ears'],
@@ -102,7 +102,7 @@ export const GUIDE = [
       ['blocks'],
       ['p', 'You can stop after any block and pick up later: the app remembers where you were. Take a 5-minute break every 25–30 minutes.'],
       ['h', 'Only 30 minutes?'],
-      ['p', 'Warm-up 5 + Learn 10 + Play 10 + Log 5. Turn it on from Today.'],
+      ['p', 'Theory 10 + warm-up 5 + practical 15, then the quick check-in. Turn it on from your course screen.'],
       ['h', 'What you need'],
       ['list', [
         'Your kit and a pair of 5A sticks.',

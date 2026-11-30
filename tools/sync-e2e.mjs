@@ -66,6 +66,8 @@ async function device(browser, name, theme = 'light') {
 async function finishLesson(page, day) {
   await page.goto(BASE + '#/lesson/' + day);
   await page.waitForSelector('.segs');
+  await page.click('.segs [data-act=block][data-b=play]');
+  for (let i = 0; i < 15 && !(await page.locator('[data-act=block][data-b=feedback]').count()); i++) await page.click('.slide-nav [data-act=slide][data-d="1"]');
   await page.click('[data-act=block][data-b=feedback]');
   await page.check('input[name=difficulty][value=right]');
   await page.check('input[name=instructions][value=clear]');
