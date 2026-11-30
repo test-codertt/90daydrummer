@@ -9,6 +9,10 @@ create table if not exists public.progress (
 
 alter table public.progress enable row level security;
 
+-- Signed-in users may use the table (row-level security below still limits them to their own row). No anon access.
+grant select, insert, update, delete on table public.progress to authenticated;
+revoke all on table public.progress from anon;
+
 drop policy if exists "read own progress"   on public.progress;
 drop policy if exists "insert own progress" on public.progress;
 drop policy if exists "update own progress" on public.progress;
