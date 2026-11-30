@@ -1,6 +1,6 @@
 # Drum 90
 
-A free 90-day beginner drum course and daily practice app. From never having played to roughly RSL Debut / Trinity Initial level. Installs to your phone or desktop home screen, works offline. An account is optional: sign in with Google (or an emailed code) to sync progress across devices.
+A free 90-day beginner drum course and daily practice app. From never having played to roughly RSL Debut / Trinity Initial level. Installs to your phone or desktop home screen, works offline. An account is optional: sign in with Google to sync progress across devices.
 
 **Use it:** open the GitHub Pages link, then "Add to Home Screen" (iPhone: Share → Add to Home Screen; Android/desktop Chrome: Install).
 

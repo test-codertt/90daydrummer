@@ -1,8 +1,6 @@
-// Drum 90: sign-in (Google or an emailed 6-digit code) and cross-device sync via Supabase.
+// Drum 90: Google sign-in and cross-device sync via Supabase.
 // Plain fetch calls to Supabase's Auth and REST APIs: no library, nothing extra to cache.
-import * as CFG from './config.js';
-const { SUPABASE_URL, SUPABASE_KEY } = CFG;
-export const EMAIL_MODE = ['code', 'link'].includes(CFG.EMAIL_MODE) ? CFG.EMAIL_MODE : 'off';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { mergeStates } from './logic.js';
 
 const AUTH_KEY = 'drum90.auth.v1';
@@ -57,7 +55,6 @@ async function call(path, { method = 'GET', body, token, headers = {} } = {}) {
 }
 
 function friendly(msg) {
-  if (/expired|invalid/i.test(msg) && /otp|token|code/i.test(msg)) return 'That code is wrong or has expired. Ask for a new one.';
   if (/rate limit|too many/i.test(msg)) return 'Too many tries. Wait a few minutes, then try again.';
   if (/provider is not enabled/i.test(msg)) return 'Google sign-in is not switched on yet.';
   return msg;
@@ -105,15 +102,6 @@ export async function captureRedirect() {
     return { error: friendly(err.get('error_description') || err.get('error') || 'Sign-in failed.') };
   }
   return null;
-}
-
-export async function sendCode(email) {
-  await call('/auth/v1/otp?redirect_to=' + encodeURIComponent(returnUrl()), { method: 'POST', body: { email: email.trim(), create_user: true } });
-}
-
-export async function verifyCode(email, code) {
-  const data = await call('/auth/v1/verify', { method: 'POST', body: { type: 'email', email: email.trim(), token: code.replace(/\s+/g, '') } });
-  saveSession(data);
 }
 
 export async function signOut() {

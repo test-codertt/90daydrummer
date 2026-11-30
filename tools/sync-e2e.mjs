@@ -54,7 +54,7 @@ const ok = (name, cond) => { checks.push([name, !!cond]); if (!cond) console.log
 
 async function device(browser, name, theme = 'light') {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, serviceWorkers: 'block' });
-  await ctx.route('**/app/config.js', (r) => r.fulfill({ status: 200, headers: { 'content-type': 'text/javascript' }, body: `export const SUPABASE_URL='${MOCK}';export const SUPABASE_KEY='sb_publishable_test';export const EMAIL_MODE='code';` }));
+  await ctx.route('**/app/config.js', (r) => r.fulfill({ status: 200, headers: { 'content-type': 'text/javascript' }, body: `export const SUPABASE_URL='${MOCK}';export const SUPABASE_KEY='sb_publishable_test';` }));
   await ctx.route(MOCK + '/**', fake);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${name} pageerror: ${e.message}`));
@@ -103,27 +103,14 @@ for (const theme of ['light', 'dark']) {
   ok(`${theme}: settings shows signed-in email`, (await A.page.textContent('main')).includes(USER.email));
   await A.page.shot('02-settings-signed-in');
 
-  // ---- Laptop: brand new, sign in with an email code -> picks up Day 16
+  // ---- Laptop: brand new, signs in with Google from the welcome screen -> picks up Day 16
   const B = await device(browser, `laptop/${theme}`, theme);
   await B.page.goto(BASE);
   await B.page.waitForSelector('.display');
   await B.page.click('a[href="#/signin"]');
   await B.page.waitForSelector('.signin');
-  await B.page.click('.code-signin summary');
-  await B.page.fill('#auth-email', 'not-an-email');
-  await B.page.click('[data-act=send-code]');
-  ok(`${theme}: bad email rejected`, (await B.page.textContent('.error')).includes('valid email'));
-  await B.page.fill('#auth-email', USER.email);
-  await B.page.click('[data-act=send-code]');
-  await B.page.waitForSelector('#auth-code');
-  ok(`${theme}: code was requested`, db.otpSent === 1);
-  await B.page.shot('03-signin-code');
-  await B.page.fill('#auth-code', '000000');
-  await B.page.click('[data-act=verify-code]');
-  await B.page.waitForSelector('.error');
-  ok(`${theme}: wrong code gives a plain message`, (await B.page.textContent('.error')).includes('wrong or has expired'));
-  await B.page.fill('#auth-code', CODE);
-  await B.page.click('[data-act=verify-code]');
+  await B.page.shot('03-signin');
+  await B.page.click('[data-act=google]');
   await B.page.waitForSelector('.hero');
   ok(`${theme}: new device picks up progress (Today = Day 16)`, (await B.page.textContent('.hero .eyebrow')).includes('16'));
   ok(`${theme}: new device has Day 15 passed`, await B.page.locator('.pad.passed', { hasText: '15' }).count() === 1);

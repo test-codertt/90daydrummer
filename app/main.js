@@ -418,23 +418,12 @@ function viewGuide(id) {
 
 // ---------- Sign in / sync
 
-const auth = { email: '', sent: false, busy: false, error: '' };
+const auth = { error: '' };
 const G_LOGO = '<svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 
 function signInBlock() {
   return `<div class="signin">
     <button class="btn google big" data-act="google">${G_LOGO}<span>Continue with Google</span></button>
-    ${Sync.EMAIL_MODE === 'off' ? '' : `<details class="code-signin" ${auth.sent || auth.email ? 'open' : ''}><summary>Or sign in with ${Sync.EMAIL_MODE === 'code' ? 'a code' : 'a link'} sent to your email</summary>
-      ${!auth.sent
-        ? `<label class="field"><span>Email</span><input id="auth-email" type="email" autocomplete="email" inputmode="email" value="${esc(auth.email)}" placeholder="you@example.com"></label>
-           <button class="btn secondary" data-act="send-code" ${auth.busy ? 'disabled' : ''}>Send me ${Sync.EMAIL_MODE === 'code' ? 'a code' : 'a sign-in link'}</button>`
-        : Sync.EMAIL_MODE === 'link'
-        ? `<p class="muted small">We sent a sign-in link to <b>${esc(auth.email)}</b>. Open it on this device; it can take a minute, so check spam too.</p>
-           <button class="btn quiet" data-act="code-reset">Use another email</button>`
-        : `<p class="muted small">We sent a code to <b>${esc(auth.email)}</b>. It can take a minute; check spam too.</p>
-           <label class="field"><span>Code</span><input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
-           <div class="two"><button class="btn primary" data-act="verify-code" ${auth.busy ? 'disabled' : ''}>Sign in</button><button class="btn quiet" data-act="code-reset">Use another email</button></div>`}
-    </details>`}
     ${auth.error ? `<p class="error" role="alert">${esc(auth.error)}</p>` : ''}
     <p class="muted small">We store only your email and your drum progress, so it can follow you between devices. Your Google password never reaches us. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
   </div>`;
@@ -464,7 +453,7 @@ function syncSection() {
 }
 
 async function afterSignIn() {
-  auth.sent = false; auth.error = ''; auth.busy = false;
+  auth.error = '';
   toast('Signed in. Syncing your progress…');
   const info = await Sync.syncNow(getS, applyRemote);
   if (info && info.status === 'error') toast(info.message);
@@ -640,23 +629,6 @@ $app.addEventListener('click', (e) => {
       if (!navigator.onLine) { toast('You are offline. Connect to sign in.'); break; }
       location.href = Sync.googleSignInUrl();
       break;
-    case 'send-code': {
-      const email = (document.getElementById('auth-email')?.value || '').trim();
-      auth.email = email;
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { auth.error = 'Enter a valid email address.'; render(); break; }
-      auth.busy = true; auth.error = ''; render();
-      Sync.sendCode(email).then(() => { auth.sent = true; }, (err) => { auth.error = err.message; })
-        .finally(() => { auth.busy = false; render(); document.getElementById('auth-code')?.focus(); });
-      break;
-    }
-    case 'verify-code': {
-      const code = (document.getElementById('auth-code')?.value || '').trim();
-      if (!/^\d{6,10}$/.test(code.replace(/\s+/g, ''))) { auth.error = 'Enter the code from the email (numbers only).'; render(); break; }
-      auth.busy = true; auth.error = ''; render();
-      Sync.verifyCode(auth.email, code).then(afterSignIn, (err) => { auth.busy = false; auth.error = err.message; render(); });
-      break;
-    }
-    case 'code-reset': auth.sent = false; auth.error = ''; render(); break;
     case 'sync-now':
       el.disabled = true;
       Sync.syncNow(getS, applyRemote).then((info) => { toast(info && info.status === 'ok' ? 'Synced.' : (info?.message || 'Sync failed.')); render(); });
