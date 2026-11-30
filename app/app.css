@@ -361,3 +361,12 @@ a.weekcard:hover { border-color: var(--accent); }
 
 .tally { margin: 14px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
 .hero + .search { margin-top: 18px; }
+
+/* ---------- tempo stepper */
+.tempo { display: inline-flex; align-items: center; gap: 8px; }
+.step-btn { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 700 20px/1 var(--font); cursor: pointer; display: grid; place-items: center; }
+.step-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tempo .bpm { min-width: 74px; text-align: center; }
+.player { flex-wrap: wrap; }
+.btn.wide { width: 100%; }
+.block.account { margin-top: 36px; }

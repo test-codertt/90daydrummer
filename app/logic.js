@@ -107,6 +107,15 @@ export function exerciseKeys(lesson) {
   return out;
 }
 
+export const BPM_RANGE = [30, 200];
+
+// Set an exercise's practice tempo by hand (the − / + buttons). Keeps its best; pass/too-hard rules carry on from here.
+export function setTempo(state, key, bpm, now = Date.now()) {
+  const v = Math.min(BPM_RANGE[1], Math.max(BPM_RANGE[0], Math.round(bpm)));
+  const t = state.tempos[key] || { bpm: START_BPM, best: 0 };
+  return { ...state, tempos: { ...state.tempos, [key]: { ...t, bpm: v, at: now } }, updatedAt: now };
+}
+
 export function tempoFor(state, key) {
   const t = state.tempos[key];
   return t ? t.bpm : START_BPM;

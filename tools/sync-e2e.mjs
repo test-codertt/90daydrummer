@@ -101,7 +101,8 @@ for (const theme of ['light', 'dark']) {
   ok(`${theme}: URL cleaned after Google redirect`, !A.page.url().includes('access_token'));
   ok(`${theme}: progress uploaded after sign-in`, db.row && db.row.state.days['15'].status === 'passed');
   await A.page.goto(BASE + '#/settings');
-  await A.page.waitForSelector('[data-act=sync-now]');
+  await A.page.waitForSelector('[data-act=sign-out]');
+  ok(`${theme}: no Sync now button; sign out is the last thing in Settings`, await A.page.locator('[data-act=sync-now]').count() === 0 && await A.page.evaluate(() => { const b = [...document.querySelectorAll('main .block')]; return !!b[b.length - 1].querySelector('[data-act=sign-out]'); }));
   ok(`${theme}: settings shows signed-in email`, (await A.page.textContent('main')).includes(USER.email));
   await A.page.shot('02-settings-signed-in');
 
@@ -122,9 +123,9 @@ for (const theme of ['light', 'dark']) {
   await finishLesson(B.page, 16);
   await B.page.waitForTimeout(3500); // automatic sync runs 2.5 s after a change
   ok(`${theme}: laptop's Day 16 reached the account`, db.row.state.days['16']?.status === 'passed');
-  await A.page.goto(BASE + '#/settings');
-  await A.page.click('[data-act=sync-now]');
-  await A.page.waitForTimeout(800);
+  await A.page.goto(BASE + '#/today');
+  await A.page.reload(); // opening the app again syncs
+  await A.page.waitForTimeout(1200);
   await A.page.goto(BASE + '#/today');
   await A.page.waitForSelector('.hero');
   ok(`${theme}: phone now on Day 17`, (await A.page.textContent('.hero .eyebrow')).includes('17'));

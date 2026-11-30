@@ -74,7 +74,13 @@ async function run(theme) {
     await page.waitForSelector('.hero');
     ok(`${tag}: Day 15 on Today`, (await page.textContent('.hero .eyebrow')).includes('15'));
     ok(`${tag}: days 1-14 skipped`, await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('drum90.progress.v1')); return [...Array(14)].every((_, i) => s.days[i + 1]?.status === 'skipped'); }));
-    ok(`${tag}: two tabs (Course, Guide)`, await page.locator('.tabs .tab').count() === 2);
+    ok(`${tag}: three tabs (Course, lesson, Guide)`, await page.locator('.tabs .tab').count() === 3);
+    ok(`${tag}: lesson tab points at today's lesson`, (await page.getAttribute('.tabs .tab:nth-child(2)', 'href')) === '#/lesson/15');
+    await page.goto(BASE + '#/lesson/20'); await page.waitForSelector('.segs');
+    ok(`${tag}: Lesson tab highlighted inside a lesson`, (await page.textContent('.tabs .tab.on')).includes('Lesson') && (await page.getAttribute('.tabs .tab.on', 'href')) === '#/lesson/20');
+    await page.click('.tabs .tab:nth-child(1)'); await page.waitForSelector('.hero');
+    ok(`${tag}: lesson tab keeps the last lesson after going to Course`, (await page.getAttribute('.tabs .tab:nth-child(2)', 'href')) === '#/lesson/20');
+    await page.goto(BASE + '#/today'); await page.waitForSelector('.hero');
     await shot('06-today-first');
 
     // ---- one full lesson: learn -> play -> check-in -> result, with a reload in the middle (resume)
@@ -89,6 +95,14 @@ async function run(theme) {
     ok(`${tag}: resumes at Play after reload`, (await page.textContent('.seg.on')).includes('Play'));
     await page.click('[data-act=play]');
     ok(`${tag}: count highlight moves`, await page.waitForSelector('.counts .hit', { timeout: 3000 }).then(() => true, () => false));
+    const bpm0 = Number(await page.textContent('.player .bpm b'));
+    await page.click('.player [data-act=bpm][data-d="5"]'); await page.click('.player [data-act=bpm][data-d="5"]');
+    ok(`${tag}: + raises the tempo by 5 each tap`, Number(await page.textContent('.player .bpm b')) === bpm0 + 10);
+    ok(`${tag}: still playing after a tempo change`, await page.locator('.play-btn.on').count() === 1);
+    await page.click('.player [data-act=bpm][data-d="-5"]');
+    await page.reload(); await page.waitForSelector('.player');
+    ok(`${tag}: chosen tempo is remembered`, Number(await page.textContent('.player .bpm b')) === bpm0 + 5);
+    await page.click('[data-act=play]');
     await shot('08-lesson-play');
     await page.click('[data-act=play]');
     await click('[data-act=block][data-b=feedback]');
@@ -118,6 +132,7 @@ async function run(theme) {
     await shot('11-today-midcourse');
     await page.goto(BASE + '#/plan'); await page.waitForSelector('#plan-q');
     ok(`${tag}: course screen leads with today's lesson`, (await page.textContent('.hero .eyebrow')).includes('Day 19'));
+    ok(`${tag}: lesson tab skips a finished lesson and shows today's`, (await page.getAttribute('.tabs .tab:nth-child(2)', 'href')) === '#/lesson/19');
     ok(`${tag}: plan lists flagged Day 15`, (await page.textContent('.links')).includes('Day 15'));
     ok(`${tag}: plan opens on 3 month cards`, await page.locator('a.monthcard').count() === 3 && await page.locator('details.weekcard').count() === 0);
     await shot('12-plan');

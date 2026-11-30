@@ -339,3 +339,15 @@ test('search: heading matches first, then body matches, all words required', () 
   assert.ok(L.searchLessons(DATA.lessons, 'TRIPLET fill').some((x) => x.day === 59));
   assert.deepEqual(L.searchLessons(DATA.lessons, 'zzzz'), []);
 });
+
+// ---------- tempo set by hand
+test('setTempo: saves, clamps to 30-200, keeps best, and the pass rule carries on from it', () => {
+  const k = L.exerciseKeys(lesson(8))[0];
+  let s = L.setTempo(fresh(8), k, 72, T0);
+  assert.equal(L.tempoFor(s, k), 72);
+  assert.equal(L.tempoFor(L.setTempo(s, k, 5), k), 30);
+  assert.equal(L.tempoFor(L.setTempo(s, k, 500), k), 200);
+  s = finish(s, 8, 'passed').state;
+  assert.equal(L.tempoFor(s, k), 77);
+  assert.equal(s.tempos[k].best, 72);
+});

@@ -42,6 +42,7 @@ const ICON = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M8 5.5v13l11-6.5z"/></svg>',
   stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>',
+  lesson: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>', // music note (after Lucide, ISC)
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
 };
@@ -72,11 +73,21 @@ function lesson(day) {
 
 // ---------- shared pieces
 
+// The middle tab holds the lesson you were last in (or today's lesson), so you can hop between it and the course.
+let lessonTabDay = null;
+function lessonTab() {
+  let d = lessonTabDay || (S.lastOpen && S.lastOpen.day) || S.current;
+  // Once that lesson is finished, the tab moves on to today's lesson.
+  if (d !== S.current && L.isDone(L.dayRec(S, d)) && S.current <= 90) d = S.current;
+  return Math.min(Math.max(d, 1), 90);
+}
+
 function shell(tab, inner, { header = '' } = {}) {
   if (tab === 'today') tab = 'plan';
+  const ld = lessonTab();
   const t = (id, label, href) => `<a href="${href}" class="tab${tab === id ? ' on' : ''}" ${tab === id ? 'aria-current="page"' : ''}>${ICON[id]}<span>${label}</span></a>`;
   return `${header}<main class="page" id="main" tabindex="-1">${inner}</main>
-  <nav class="tabs" aria-label="Main">${t('plan', 'Course', '#/today')}${t('guide', 'Guide', '#/guide')}</nav>`;
+  <nav class="tabs" aria-label="Main">${t('plan', 'Course', '#/today')}${t('lesson', 'Lesson', `#/lesson/${ld}`)}${t('guide', 'Guide', '#/guide')}</nav>`;
 }
 
 function topbar(title, { back = null, gear = false } = {}) {
@@ -108,7 +119,11 @@ function figure(v, i, { bpm = null, playable = true } = {}) {
     <figcaption>${esc(v.cap)}${v.kind === 'diag' ? ' <span class="zoom">Tap to enlarge</span>' : ''}</figcaption>
     ${canPlay ? `<div class="player">
       <button class="play-btn" data-act="play" data-src="${v.src}" data-bpm="${t}" data-id="${id}" aria-label="Hear it at ${t} BPM">${ICON.play}<span>Hear it</span></button>
-      <span class="bpm"><b>${t}</b> BPM<small>set your metronome</small></span></div>${counts}` : ''}
+      <span class="tempo" role="group" aria-label="Tempo">
+        <button class="step-btn" data-act="bpm" data-d="-5" data-id="${id}" data-key="${esc(L.exerciseKey(v))}" aria-label="5 BPM slower">−</button>
+        <span class="bpm"><b id="${id}-bpm">${t}</b> BPM<small>set your metronome</small></span>
+        <button class="step-btn" data-act="bpm" data-d="5" data-id="${id}" data-key="${esc(L.exerciseKey(v))}" aria-label="5 BPM faster">+</button>
+      </span></div>${counts}` : ''}
   </figure>`;
 }
 
@@ -207,7 +222,7 @@ function viewLesson(day) {
   else if (block === 'play') body = playBlock(l);
   else if (block === 'feedback') body = feedbackBlock(l, r);
   else body = resultBlock(l, r);
-  return shell('today', head + body, { header: topbar(`Day ${day}`, { back: '#/today' }) });
+  return shell('lesson', head + body, { header: topbar(`Day ${day}`, { back: '#/today' }) });
 }
 
 function learnBlock(l, r, plan) {
@@ -459,8 +474,14 @@ function syncSection() {
   return `<section class="block"><h2 class="h2">Sync across devices</h2>
     <p class="small">Signed in${s.email ? ` as <b>${esc(s.email)}</b>` : ''}. Last synced: <b>${when}</b>.</p>
     ${info.status === 'error' || info.status === 'offline' ? `<p class="error small" role="alert">${esc(info.message)}</p>` : ''}
-    <div class="two"><button class="btn secondary" data-act="sync-now">Sync now</button><button class="btn quiet" data-act="sign-out">Sign out</button></div>
-    <p class="muted small">Your progress syncs automatically after each change. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <button class="linkish" data-act="delete-account">Delete my account</button></p></section>`;
+    <p class="muted small">Syncs automatically after each change and whenever you open the app. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></section>`;
+}
+
+// Sign out + delete account sit at the very bottom of Settings.
+function accountSection() {
+  if (!Sync.signedIn()) return '';
+  return `<section class="block account"><button class="btn secondary wide" data-act="sign-out">Sign out</button>
+    <p class="center small"><button class="linkish" data-act="delete-account">Delete my account</button></p></section>`;
 }
 
 async function afterSignIn() {
@@ -485,8 +506,8 @@ function viewSettings() {
     <section class="block"><h2 class="h2">Start again</h2>
       <button class="btn danger" data-act="reset">Reset all progress</button></section>
     <section class="block"><h2 class="h2">Sound</h2><p class="muted small">"Hear it" plays each bar with built-in drum sounds and a soft click on each beat. No sound on iPhone? Check the silent switch and the volume. For practice, use your kit's own metronome at the BPM shown.</p></section>
-    <section class="block"><h2 class="h2">About</h2><p class="muted small">Drum 90 v${VERSION}. Free, works offline, account optional. App code: MIT licence. Lesson content: © the author.</p>
-      <ul class="links"><li><a href="docs/Drum_90_Lessons.pdf" target="_blank" rel="noopener">All 90 lessons (PDF)</a></li><li><a href="docs/Drum_Starter_Worksheets.pdf" target="_blank" rel="noopener">Starter worksheets (PDF)</a></li><li><a href="privacy.html" target="_blank" rel="noopener">Privacy</a></li></ul></section>`,
+    <section class="block"><h2 class="h2">About</h2><p class="muted small">Drum 90 v${VERSION}. Free, works offline, account optional. App code: MIT licence. Lesson content: © the author.</p></section>
+    ${accountSection()}`,
   { header: topbar('Settings', { back: '#/today' }) });
 }
 
@@ -507,7 +528,7 @@ function render() {
   let html;
   if (route === 'start') html = viewStart();
   else if (route === 'today') html = viewPlan();
-  else if (route === 'lesson') html = viewLesson(Number(parts[1]));
+  else if (route === 'lesson') { const n = Number(parts[1]); if (n >= 1 && n <= 90) lessonTabDay = n; html = viewLesson(n); }
   else if (route === 'plan') html = viewPlan();
   else if (route === 'guide') html = viewGuide(parts[1]);
   else if (route === 'settings') html = viewSettings();
@@ -544,6 +565,18 @@ function setBlock(b) {
 }
 
 
+function startPlay(el) {
+  const v = VIS.get(el.dataset.src), id = el.dataset.id;
+  const cells = document.querySelectorAll(`#${id}-c span`);
+  let prev = null;
+  const ok = Audio.play(v, {
+    bpm: Number(el.dataset.bpm), id,
+    onStep: (s) => { if (prev) prev.classList.remove('hit'); prev = cells[s]; if (prev) prev.classList.add('hit'); },
+    onStop: () => { el.classList.remove('on'); el.innerHTML = `${ICON.play}<span>Hear it</span>`; if (prev) prev.classList.remove('hit'); },
+  });
+  if (ok) { el.classList.add('on'); el.innerHTML = `${ICON.stop}<span>Stop</span>`; } else toast('Sound is not available in this browser.');
+}
+
 $app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || el.tagName === 'INPUT') return;
@@ -579,16 +612,19 @@ $app.addEventListener('click', (e) => {
     case 'thirty-on': commit({ ...S, settings: { ...S.settings, short: true } }); toast('30-minute days are on. Turn them off from Today.'); el.disabled = true; break;
     case 'move-back': commit(L.moveBack(S)); go('#/today'); break;
     case 'play': {
-      const v = VIS.get(el.dataset.src), id = el.dataset.id;
-      if (Audio.isPlaying(id)) { Audio.stop(); break; }
-      const cells = document.querySelectorAll(`#${id}-c span`);
-      let prev = null;
-      const ok = Audio.play(v, {
-        bpm: Number(el.dataset.bpm), id,
-        onStep: (s) => { if (prev) prev.classList.remove('hit'); prev = cells[s]; if (prev) prev.classList.add('hit'); },
-        onStop: () => { el.classList.remove('on'); el.innerHTML = `${ICON.play}<span>Hear it</span>`; if (prev) prev.classList.remove('hit'); },
-      });
-      if (ok) { el.classList.add('on'); el.innerHTML = `${ICON.stop}<span>Stop</span>`; } else toast('Sound is not available in this browser.');
+      if (Audio.isPlaying(el.dataset.id)) { Audio.stop(); break; }
+      startPlay(el);
+      break;
+    }
+    case 'bpm': {
+      const id = el.dataset.id, key = el.dataset.key;
+      const btn = document.querySelector(`.play-btn[data-id="${id}"]`);
+      const next = Math.min(L.BPM_RANGE[1], Math.max(L.BPM_RANGE[0], Number(btn.dataset.bpm) + Number(el.dataset.d)));
+      commit(L.setTempo(S, key, next));
+      btn.dataset.bpm = String(next);
+      btn.setAttribute('aria-label', `Hear it at ${next} BPM`);
+      document.getElementById(`${id}-bpm`).textContent = String(next);
+      if (Audio.isPlaying(id)) startPlay(btn); // switch speed straight away
       break;
     }
     case 'reset': {
@@ -603,10 +639,6 @@ $app.addEventListener('click', (e) => {
     case 'google':
       if (!navigator.onLine) { toast('You are offline. Connect to sign in.'); break; }
       location.href = Sync.googleSignInUrl();
-      break;
-    case 'sync-now':
-      el.disabled = true;
-      Sync.syncNow(getS, applyRemote).then((info) => { toast(info && info.status === 'ok' ? 'Synced.' : (info?.message || 'Sync failed.')); render(); });
       break;
     case 'sign-out':
       if (confirm('Sign out? Your progress stays on this device.')) Sync.signOut().then(() => { toast('Signed out.'); render(); });
