@@ -434,7 +434,7 @@ function syncSection() {
   if (!Sync.configured) return '';
   if (!Sync.signedIn()) {
     return `<section class="block"><h2 class="h2">Sync across devices</h2>
-      <p class="muted small">Sign in to keep your progress safe and in step on your phone, tablet and computer. Without it, progress is saved only on this device.</p>${signInBlock()}</section>`;
+      <p class="muted small">Sign in with Google to sync your progress across your phone, tablet and computer.</p>${signInBlock()}</section>`;
   }
   const s = Sync.session(), info = Sync.syncInfo();
   const when = info.at ? new Date(info.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'not yet';

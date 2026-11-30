@@ -28,7 +28,7 @@ A 90-day course that takes a complete beginner (never played an instrument) to r
 - **Metronome:** default is the kit's own metronome; app shows the BPM to set. App also plays each bar (tap to hear) with synthesized drum sounds via Web Audio.
 - **Kit-agnostic:** add a "your kit" setting. TD-1 users see Coach-mode and button steps; others get general steps.
 - **No placement quiz** (removed 30 Nov 2026 by Tim: it only picked a start day). Everyone starts at Day 1 after choosing their kit. Any lesson ahead of Today offers "Start the course from Day N" (`skipTo`): earlier untouched days become "skipped" (never deleted, always openable). Skipping past Day 2 without having done Days 1-2 gives the 5-minute setup/grip/safety refresher once. Two "too hard" ticks in the first week after a skip → suggest moving back a stage.
-- **No Export/Import** (removed 30 Nov 2026 by Tim). Signed-out users see "Sign in with Google to keep your progress safe" in Settings instead.
+- **No Export/Import and no backup nudges** (Tim, 30 Nov 2026: if people don't sign in, they don't need a backup). Settings simply offers "Sign in with Google to sync your progress across devices".
 
 ## App screens (minimal, uncluttered: one job per screen, 3 tabs)
 - **Today:** day N of 90, today's Learn + Play titles, one primary "Start / Continue" button, "Only 30 minutes?" option. Progress shown as a 90-pad grid (drum-machine step-sequencer idea).
