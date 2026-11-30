@@ -103,17 +103,6 @@ function pads(from = 1, to = 90, compact = false) {
   return out + '</div>';
 }
 
-function legend() {
-  return `<ul class="legend" aria-label="Key">
-  <li><span class="pad mini passed t-full"></span>Full day passed</li>
-  <li><span class="pad mini passed t-light"></span>Review day passed</li>
-  <li><span class="pad mini passed t-test"></span>Test passed</li>
-  <li><span class="pad mini current todo t-full"></span>Today</li>
-  <li><span class="pad mini repeat t-full"></span>Repeat / part 2</li>
-  <li><span class="pad mini flagged t-full"></span>Flagged for Day 86</li>
-  <li><span class="pad mini skipped t-full"></span>Skipped</li></ul>`;
-}
-
 function figure(v, i, { bpm = null, playable = true } = {}) {
   if (!v) return '';
   const canPlay = playable && v.audio && Audio.audioSupported();
@@ -369,14 +358,36 @@ function viewPlan() {
       <div><b>${sm.testsPassed}/${sm.tests}</b><span>tests passed</span></div>
       <div><b>${Math.min(S.current, 90)}</b><span>today</span></div>
     </div>
-    ${L.PHASES.map((p) => `<section class="block"><h2 class="h2">${p.title}</h2><p class="muted small">Days ${p.from}–${p.to}</p>${pads(p.from, p.to)}</section>`).join('')}
-    ${legend()}
+    ${S.current <= 90 ? `<a class="link jump" href="#plan-day-${S.current}" data-act="jump">Jump to today (Day ${S.current}) ${ICON.chev}</a>` : ''}
+    ${L.PHASES.map((p) => `<section class="block"><h2 class="h2">${p.title}</h2><p class="muted small">Days ${p.from}–${p.to}</p>${dayList(p.from, p.to)}</section>`).join('')}
     <section class="block"><h2 class="h2">Marked too hard or not passed</h2>
       ${sm.weak.length ? `<ul class="links">${sm.weak.map((x) => `<li><a href="#/lesson/${x.day}">Day ${x.day}: ${esc(DATA.lessons[x.day - 1].learn_title)}</a><small>${[x.flagged ? 'flagged for Day 86' : '', x.tooHard ? 'too hard' : ''].filter(Boolean).join(', ')}</small></li>`).join('')}</ul>` : '<p class="muted small">None yet.</p>'}
     </section>
     <section class="block"><h2 class="h2">Best tempos</h2>
       ${tempos.length ? tempoList(tempos.slice(0, 8), capFor) + (tempos.length > 8 ? `<details class="plan-card"><summary>Show all ${tempos.length}</summary>${tempoList(tempos.slice(8), capFor)}</details>` : '') : '<p class="muted small">Pass an exercise to record its tempo.</p>'}
     </section>`, { header: topbar('Plan', { gear: true }) });
+}
+
+// Plan: every day as a row with its lesson headings, grouped by week.
+const ROW_STATUS = { passed: 'Passed', flagged: 'Day 86', repeat: 'Repeat', split: 'Part 2', in_progress: 'Started', skipped: 'Skipped' };
+
+function dayList(from, to) {
+  let out = '', week = 0;
+  for (let d = from; d <= to; d++) {
+    const w = L.weekOf(d);
+    if (w !== week) { if (week) out += '</ol>'; week = w; out += `<h3 class="week">Week ${w}</h3><ol class="days">`; }
+    const l = DATA.lessons[d - 1], r = L.dayRec(S, d);
+    const isToday = d === S.current && !L.isDone(r);
+    const st = isToday ? 'Today' : ROW_STATUS[r.status] || '';
+    const type = l.type === 'Test' ? 'Test' : l.type === 'Light' ? 'Review' : '';
+    out += `<li id="plan-day-${d}"><a class="dayrow${isToday ? ' today' : ''}" href="#/lesson/${d}">
+      <span class="pad mini t-${l.type.toLowerCase()} ${statusOf(d)}" aria-hidden="true"></span>
+      <span class="dn">Day ${d}${type ? `<small class="ty t-${l.type.toLowerCase()}">${type}</small>` : ''}</span>
+      <span class="dt"><b>${esc(l.learn_title)}</b><small>Play: ${esc(l.play_title)}</small></span>
+      ${st ? `<span class="ds s-${isToday ? 'today' : r.status}">${st}</span>` : ''}${r.tooHard ? '<span class="ds s-hard">Too hard</span>' : ''}
+    </a></li>`;
+  }
+  return out + '</ol>';
 }
 
 function tempoList(list, capFor) {
@@ -585,6 +596,7 @@ $app.addEventListener('click', (e) => {
     }
     case 'refresher-done': commit({ ...S, refresherDone: true }); go('#/today'); break;
     case 'start': e.preventDefault(); startDay(Number(el.dataset.day)); break;
+    case 'jump': e.preventDefault(); document.getElementById(el.getAttribute('href').slice(1))?.scrollIntoView({ block: 'center' }); break;
     case 'block': setBlock(el.dataset.b); break;
     case 'step': commit(L.toggleStep(S, day, el.dataset.sec, Number(el.dataset.i))); {
       const on = !!L.dayRec(S, day).steps[el.dataset.sec + el.dataset.i];
