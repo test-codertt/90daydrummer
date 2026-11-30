@@ -4,10 +4,10 @@ A free 90-day beginner drum course and daily practice app. From never having pla
 
 **Use it:** open the GitHub Pages link, then "Add to Home Screen" (iPhone: Share → Add to Home Screen; Android/desktop Chrome: Install).
 
-Without an account, progress is saved on your device only (**Settings → Export progress** makes a backup). With an account, it syncs across devices. See `privacy.html`.
+Without an account, progress is saved on your device only. Sign in with Google to keep it safe and in step across devices. See `privacy.html`.
 
 ## What's in it
-- Placement quiz (4 questions) so experienced players can start at Day 8, 15 or 29.
+- Everyone starts at Day 1; experienced players open any lesson and choose **Start the course from here**.
 - **Today:** one lesson a day, a 30-minute option, and your 90 days as a drum-machine pad grid.
 - **Lesson:** Learn → Play (tap any bar to hear it, with the BPM to set) → How did it go? → Passed / Not yet. Resumes where you left off.
 - **Plan:** all 90 days by month, tests passed, best tempos, lessons marked too hard.
@@ -19,7 +19,7 @@ No build step. Plain HTML/CSS/JS modules.
 
 ```bash
 python3 -m http.server 8090      # then open http://localhost:8090
-npm test                         # unit tests: progress, repeats, feedback rules, placement, export/import
+npm test                         # unit tests: progress, repeats, feedback rules, skip-ahead, cross-device merge
 node tools/build-sw.mjs          # REQUIRED after changing any app/content file (updates the offline cache list + version)
 node tools/screens.mjs http://localhost:8090/ screenshots   # end-to-end checks + screenshots (needs Playwright)
 node tools/sync-e2e.mjs http://localhost:8090/ screenshots  # sign-in + two-device sync, against a fake Supabase

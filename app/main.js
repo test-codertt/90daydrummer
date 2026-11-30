@@ -9,7 +9,7 @@ export const VERSION = '0.1.0';
 
 let S = Store.load();
 let DATA = null, KIT = {}, VIS = new Map();
-const quiz = { step: 0, answers: [] };
+const quiz = { step: 0 }; // onboarding: 0 = welcome, 1 = kit
 const $app = document.getElementById('app');
 
 // ---------- utilities
@@ -133,13 +133,6 @@ function stepList(items, day, sec) {
 
 // ---------- screens: onboarding
 
-const QUESTIONS = [
-  { q: 'Have you played drums before?', opts: ['Never', 'A little', 'Yes, regularly'] },
-  { q: 'Can you play this beat steadily at 70 BPM?', vis: 'vis/v019.svg', bpm: 70, note: 'Rhythm 1: hi-hat on every count, snare on 2 and 4, kick on 1 and 3.', opts: ['No', 'Slowly', 'Yes'] },
-  { q: 'Can you read this bar?', vis: 'vis/v033.svg', bpm: 60, note: 'Eighth notes and rests (gaps of silence).', opts: ['No', 'Some of it', 'Yes'] },
-  { q: 'Can you play a fill that lands on the crash on 1, and sixteenth notes?', vis: 'vis/v054.svg', bpm: 60, note: 'A sixteenth-note fill around the drums, landing on crash + kick.', opts: ['Neither', 'Fills only', 'Both'] },
-];
-
 function viewStart() {
   const step = quiz.step;
   if (step === 0) {
@@ -147,49 +140,21 @@ function viewStart() {
       <div class="hero-mark" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<span class="${[0, 4, 6, 8, 12, 13, 14].includes(i) ? 'lit' : ''}"></span>`).join('')}</div>
       <h1 class="display">Drum 90</h1>
       <p class="lead">90 days of short, complete lessons that take you from never having played to roughly a first drum exam (RSL Debut / Trinity Initial).</p>
-      <ul class="bullets"><li>One lesson a day: learn it, play it, tick how it went.</li><li>Tap any bar to hear it.</li><li>Works offline. Your progress stays on this device.</li></ul>
+      <ul class="bullets"><li>One lesson a day: learn it, play it, tick how it went.</li><li>Tap any bar to hear it.</li><li>Works offline.${Sync.configured ? ' Sign in with Google to keep your progress on every device.' : ''}</li></ul>
       <button class="btn primary big" data-act="quiz-next">Get started</button>
       ${Sync.configured ? '<a class="btn secondary big" href="#/signin">I already use Drum 90: sign in</a>' : ''}
-      <label class="btn quiet file">Restore a backup<input type="file" accept="application/json,.json" data-act="import" hidden></label>
     </main>`;
   }
   if (step === 1) {
     const k = S.settings.kit;
     const opt = (v, t, d) => `<button class="choice${k === v ? ' on' : ''}" data-act="kit" data-v="${v}" aria-pressed="${k === v}"><b>${t}</b><small>${d}</small></button>`;
-    return `<main class="page onboard" id="main" tabindex="-1">${dots(step)}
+    return `<main class="page onboard" id="main" tabindex="-1">
       <h1 class="h1">Which kit do you play?</h1>
       <p class="muted">Some steps use the Roland TD-1's Coach games and buttons. Other kits get general steps.</p>
       <div class="choices">${opt('td1', 'Roland TD-1', 'Electronic kit with Coach mode')}${opt('ekit', 'Another electronic kit', 'Any brand')}${opt('acoustic', 'Acoustic kit or practice pad', 'No module')}</div>
+      <p class="muted small">You'll start at Day 1. Played before? Open any lesson in Plan and choose "Start the course from here".</p>
     </main>`;
   }
-  if (step >= 2 && step <= 5) {
-    const qi = step - 2, Q = QUESTIONS[qi];
-    const v = Q.vis ? VIS.get(Q.vis) : null;
-    return `<main class="page onboard" id="main" tabindex="-1">${dots(step)}
-      <p class="eyebrow">Question ${qi + 1} of 4</p>
-      <h1 class="h1">${esc(Q.q)}</h1>
-      ${v ? figure(v, 'q', { bpm: Q.bpm }) : ''}${Q.note ? `<p class="muted small">${esc(Q.note)}</p>` : ''}
-      <div class="choices row">${Q.opts.map((o, i) => `<button class="choice" data-act="answer" data-v="${i}"><b>${o}</b></button>`).join('')}</div>
-      <button class="btn quiet" data-act="quiz-back">Back</button>
-    </main>`;
-  }
-  // result
-  const start = L.placementDay(quiz.answers);
-  const l = DATA.lessons[start - 1];
-  const why = { 1: 'We\'ll start from the very beginning: setting up the kit and holding the sticks.', 8: 'You can already keep a slow beat, so you start with eighth notes.', 15: 'You can play a beat and read some notation, so you start with the four strokes.', 29: 'You can play beats, read and play fills, so you start with sixteenth notes.' }[start];
-  return `<main class="page onboard" id="main" tabindex="-1">${dots(6)}
-    <p class="eyebrow">Your starting point</p>
-    <h1 class="display">Day ${start}</h1>
-    <p class="lead">${why}</p>
-    <div class="card"><p class="label">Learn</p><p class="strong">${esc(l.learn_title)}</p><p class="label">Play</p><p class="strong">${esc(l.play_title)}</p></div>
-    ${start > 1 ? `<p class="muted small">Days 1–${start - 1} are marked skipped. You can open any of them at any time.${L.needsRefresher(start) ? ' First, a 5-minute refresher on setup, grip and safety.' : ''}</p>` : ''}
-    <button class="btn primary big" data-act="place" data-v="${start}">Start at Day ${start}</button>
-    ${start > 1 ? '<button class="btn quiet" data-act="place" data-v="1">Start at Day 1 instead</button>' : ''}
-  </main>`;
-}
-
-function dots(step) {
-  return `<div class="dots" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map((i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join('')}</div>`;
 }
 
 function viewRefresher() {
@@ -272,7 +237,8 @@ function learnBlock(l, r, plan) {
     ${vis}
     <section class="check-q"><p class="label">Check</p><p class="strong">${esc(l.check[0])}</p>
       ${r.checkShown ? `<p class="answer">${esc(l.check[1])}</p>` : '<button class="btn secondary" data-act="reveal">Show answer</button>'}</section>
-    <button class="btn primary big" data-act="block" data-b="play">Next: Play</button>`;
+    <button class="btn primary big" data-act="block" data-b="play">Next: Play</button>
+    ${l.day > S.current && S.current <= 90 && !L.isDone(r) ? `<section class="card skip-ahead"><p class="label">Already know this?</p><p class="muted small">Make Day ${l.day} your current day. Days ${S.current}–${l.day - 1} are marked skipped and stay open.</p><button class="btn secondary" data-act="skip-to" data-day="${l.day}">Start the course from Day ${l.day}</button></section>` : ''}`;
 }
 
 function weakCard() {
@@ -359,7 +325,7 @@ function viewPlan() {
       <div><b>${Math.min(S.current, 90)}</b><span>today</span></div>
     </div>
     ${S.current <= 90 ? `<a class="link jump" href="#plan-day-${S.current}" data-act="jump">Jump to today (Day ${S.current}) ${ICON.chev}</a>` : ''}
-    ${L.PHASES.map((p) => `<section class="block"><h2 class="h2">${p.title}</h2><p class="muted small">Days ${p.from}–${p.to}</p>${dayList(p.from, p.to)}</section>`).join('')}
+    ${L.PHASES.map((p) => `<section class="block"><h2 class="h2">${p.title}</h2><p class="muted small">Days ${p.from}–${p.to}</p><div class="weeks">${weekCards(p)}</div></section>`).join('')}
     <section class="block"><h2 class="h2">Marked too hard or not passed</h2>
       ${sm.weak.length ? `<ul class="links">${sm.weak.map((x) => `<li><a href="#/lesson/${x.day}">Day ${x.day}: ${esc(DATA.lessons[x.day - 1].learn_title)}</a><small>${[x.flagged ? 'flagged for Day 86' : '', x.tooHard ? 'too hard' : ''].filter(Boolean).join(', ')}</small></li>`).join('')}</ul>` : '<p class="muted small">None yet.</p>'}
     </section>
@@ -368,14 +334,13 @@ function viewPlan() {
     </section>`, { header: topbar('Plan', { gear: true }) });
 }
 
-// Plan: every day as a row with its lesson headings, grouped by week.
+// Plan: months, then a collapsible card per week (theme + progress), then a row per day with its lesson headings.
 const ROW_STATUS = { passed: 'Passed', flagged: 'Day 86', repeat: 'Repeat', split: 'Part 2', in_progress: 'Started', skipped: 'Skipped' };
+const planOpen = new Set(); // weeks the person opened this session
 
-function dayList(from, to) {
-  let out = '', week = 0;
+function dayRows(from, to) {
+  let out = '<ol class="days">';
   for (let d = from; d <= to; d++) {
-    const w = L.weekOf(d);
-    if (w !== week) { if (week) out += '</ol>'; week = w; out += `<h3 class="week">Week ${w}</h3><ol class="days">`; }
     const l = DATA.lessons[d - 1], r = L.dayRec(S, d);
     const isToday = d === S.current && !L.isDone(r);
     const st = isToday ? 'Today' : ROW_STATUS[r.status] || '';
@@ -388,6 +353,23 @@ function dayList(from, to) {
     </a></li>`;
   }
   return out + '</ol>';
+}
+
+function weekCards(phase) {
+  let out = '';
+  for (let w = L.weekOf(phase.from); w <= L.weekOf(phase.to); w++) {
+    const [a, b] = L.weekRange(w);
+    let passed = 0;
+    for (let d = a; d <= b; d++) if (L.dayRec(S, d).status === 'passed') passed++;
+    const isNow = S.current >= a && S.current <= b;
+    const open = isNow || planOpen.has(w);
+    const minis = Array.from({ length: b - a + 1 }, (_, i) => { const d = a + i; return `<span class="pad mini t-${DATA.lessons[d - 1].type.toLowerCase()} ${statusOf(d)}"></span>`; }).join('');
+    out += `<details class="weekcard${isNow ? ' now' : ''}" data-week="${w}" ${open ? 'open' : ''}>
+      <summary><span class="wk"><b>Week ${w}${isNow ? '<span class="ds s-today">This week</span>' : ''}</b><span class="wt">${L.WEEK_THEMES[w - 1]}</span>
+        <small>Days ${a}–${b} · ${passed}/${b - a + 1} passed</small></span><span class="wminis" aria-hidden="true">${minis}</span>${ICON.chev}</summary>
+      ${dayRows(a, b)}</details>`;
+  }
+  return out;
 }
 
 function tempoList(list, capFor) {
@@ -452,7 +434,7 @@ function syncSection() {
   if (!Sync.configured) return '';
   if (!Sync.signedIn()) {
     return `<section class="block"><h2 class="h2">Sync across devices</h2>
-      <p class="muted small">Sign in to keep your progress in step on your phone, tablet and computer. Optional: the app works fully without it.</p>${signInBlock()}</section>`;
+      <p class="muted small">Sign in to keep your progress safe and in step on your phone, tablet and computer. Without it, progress is saved only on this device.</p>${signInBlock()}</section>`;
   }
   const s = Sync.session(), info = Sync.syncInfo();
   const when = info.at ? new Date(info.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'not yet';
@@ -469,7 +451,7 @@ async function afterSignIn() {
   const info = await Sync.syncNow(getS, applyRemote);
   if (info && info.status === 'error') toast(info.message);
   if (S.placement) go(location.hash.startsWith('#/settings') ? '#/settings' : '#/today');
-  else { quiz.step = S.settings.kit ? 2 : 1; quiz.answers = []; go('#/start'); }
+  else { quiz.step = 1; go('#/start'); }
 }
 
 // ---------- Settings
@@ -477,18 +459,13 @@ async function afterSignIn() {
 function viewSettings() {
   const k = S.settings.kit, th = S.settings.theme;
   const radio = (name, v, t, cur) => `<label class="opt"><input type="radio" name="${name}" value="${v}" ${cur === v ? 'checked' : ''} data-act="${name}"><span>${t}</span></label>`;
-  const last = S.lastExport ? new Date(S.lastExport).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'never';
   return shell('', `
     ${syncSection()}
     <section class="block"><h2 class="h2">Your kit</h2><div class="opts stack">${radio('kitset', 'td1', 'Roland TD-1', k)}${radio('kitset', 'ekit', 'Another electronic kit', k)}${radio('kitset', 'acoustic', 'Acoustic kit or practice pad', k)}</div>
       <p class="muted small">TD-1 users see the Coach-mode and button steps. Other kits get general steps.</p></section>
     <section class="block"><h2 class="h2">Look</h2><div class="opts">${radio('theme', 'system', 'System', th)}${radio('theme', 'light', 'Light', th)}${radio('theme', 'dark', 'Dark', th)}</div></section>
-    <section class="block"><h2 class="h2">Backup</h2>
-      <p class="muted small">${Sync.signedIn() ? 'Your progress is saved on this device and in your account.' : 'Your progress is saved on this device only.'} A backup file is a safe extra copy. Last backup: <b>${last}</b>.</p>
-      <div class="two"><button class="btn secondary" data-act="export">Export progress</button>
-      <label class="btn secondary file">Import progress<input type="file" accept="application/json,.json" data-act="import" hidden></label></div></section>
     <section class="block"><h2 class="h2">Start again</h2>
-      <div class="two"><button class="btn quiet" data-act="redo-quiz">Retake placement quiz</button><button class="btn danger" data-act="reset">Reset all progress</button></div></section>
+      <button class="btn danger" data-act="reset">Reset all progress</button></section>
     <section class="block"><h2 class="h2">Sound</h2><p class="muted small">"Hear it" plays each bar with built-in drum sounds and a soft click on each beat. No sound on iPhone? Check the silent switch and the volume. For practice, use your kit's own metronome at the BPM shown.</p></section>
     <section class="block"><h2 class="h2">About</h2><p class="muted small">Drum 90 v${VERSION}. Free, works offline, account optional. App code: MIT licence. Lesson content: © the author.</p>
       <ul class="links"><li><a href="docs/Drum_90_Lessons.pdf" target="_blank" rel="noopener">All 90 lessons (PDF)</a></li><li><a href="docs/Drum_Starter_Worksheets.pdf" target="_blank" rel="noopener">Starter worksheets (PDF)</a></li><li><a href="privacy.html" target="_blank" rel="noopener">Privacy</a></li></ul></section>`,
@@ -548,29 +525,6 @@ function setBlock(b) {
   render();
 }
 
-async function doImport(file) {
-  try {
-    const text = await file.text();
-    const next = L.importState(text);
-    if (S.placement && !confirm('Replace the progress on this device with the backup?')) return;
-    commit(next);
-    toast('Progress restored.');
-    go('#/today');
-  } catch (e) { alert(e.message); }
-}
-
-function doExport() {
-  const now = Date.now();
-  const text = L.exportState(S, now);
-  const blob = new Blob([text], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `drum90-progress-${L.isoDate(now)}.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  commit({ ...S, lastExport: now });
-  render();
-}
 
 $app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
@@ -579,22 +533,18 @@ $app.addEventListener('click', (e) => {
   const day = currentDay();
   switch (act) {
     case 'quiz-next': quiz.step = 1; render(); break;
-    case 'quiz-back': quiz.step = Math.max(1, quiz.step - 1); quiz.answers.pop(); render(); break;
-    case 'kit': commit({ ...S, settings: { ...S.settings, kit: el.dataset.v } }); quiz.step = 2; quiz.answers = []; render(); break;
-    case 'answer': {
-      const v = Number(el.dataset.v);
-      quiz.answers.push(v);
-      // Never played drums: no need for the other questions.
-      quiz.step = quiz.step === 2 && v === 0 ? 6 : quiz.step + 1;
-      render(); break;
+    case 'kit': {
+      // Everyone starts at Day 1; experienced players skip ahead from any lesson.
+      commit(L.applyPlacement({ ...S, settings: { ...S.settings, kit: el.dataset.v } }, 1, null));
+      quiz.step = 0; go('#/today'); break;
     }
-    case 'place': {
-      const start = Number(el.dataset.v);
-      commit(L.applyPlacement(S, start, quiz.answers.slice()));
-      quiz.step = 0; quiz.answers = [];
-      go(L.needsRefresher(start) ? '#/refresher' : '#/today'); break;
+    case 'skip-to': {
+      const n = Number(el.dataset.day);
+      if (!confirm(`Make Day ${n} your current day? Days ${S.current}–${n - 1} will be marked skipped. You can still open any of them.`)) break;
+      commit(L.skipTo(S, n));
+      go(S.refresherDone ? '#/today' : '#/refresher'); break;
     }
-    case 'refresher-done': commit({ ...S, refresherDone: true }); go('#/today'); break;
+    case 'refresher-done': commit({ ...S, refresherDone: true, refresherSeen: true }); go('#/today'); break;
     case 'start': e.preventDefault(); startDay(Number(el.dataset.day)); break;
     case 'jump': e.preventDefault(); document.getElementById(el.getAttribute('href').slice(1))?.scrollIntoView({ block: 'center' }); break;
     case 'block': setBlock(el.dataset.b); break;
@@ -624,12 +574,8 @@ $app.addEventListener('click', (e) => {
       if (ok) { el.classList.add('on'); el.innerHTML = `${ICON.stop}<span>Stop</span>`; } else toast('Sound is not available in this browser.');
       break;
     }
-    case 'export': doExport(); break;
-    case 'redo-quiz':
-      if (confirm('Retake the placement quiz? Lessons you have passed stay passed.')) { commit({ ...S, placement: null }); quiz.step = 1; quiz.answers = []; go('#/start'); }
-      break;
     case 'reset': {
-      const msg = Sync.signedIn() ? 'Delete all progress on this device AND in your account? Export a backup first if you might want it.' : 'Delete all progress on this device? Export a backup first if you might want it.';
+      const msg = Sync.signedIn() ? 'Delete all progress on this device AND in your account? This cannot be undone.' : 'Delete all progress on this device? This cannot be undone.';
       if (confirm(msg)) {
         Store.clear(); S = Store.load(); quiz.step = 0;
         if (Sync.signedIn()) Sync.replaceRemote(S).catch((err) => toast(err.message));
@@ -658,7 +604,6 @@ $app.addEventListener('click', (e) => {
 
 $app.addEventListener('change', (e) => {
   const el = e.target;
-  if (el.dataset.act === 'import' && el.files && el.files[0]) { doImport(el.files[0]); el.value = ''; return; }
   if (el.dataset.act === 'short') { commit({ ...S, settings: { ...S.settings, short: el.checked } }); render(); return; }
   if (el.dataset.act === 'kitset') { commit({ ...S, settings: { ...S.settings, kit: el.value } }); toast('Kit saved.'); return; }
   if (el.dataset.act === 'theme') { commit({ ...S, settings: { ...S.settings, theme: el.value } }); applyTheme(); return; }
@@ -671,6 +616,10 @@ $app.addEventListener('change', (e) => {
     if (el.type === 'radio') render();
   }
 });
+$app.addEventListener('toggle', (e) => {
+  const w = e.target.dataset && e.target.dataset.week;
+  if (w) { if (e.target.open) planOpen.add(Number(w)); else planOpen.delete(Number(w)); }
+}, true);
 $app.addEventListener('input', (e) => {
   if (e.target.name === 'note') {
     const day = currentDay();

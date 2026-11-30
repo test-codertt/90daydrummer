@@ -60,18 +60,14 @@ async function run(theme) {
     await click('text=Get started');
     await shot('02-kit');
     await click('[data-act=kit][data-v=td1]');
-    await click('[data-act=answer][data-v="1"]'); // played a little
-    await page.waitForSelector('.vis img');
-    await page.click('[data-act=play]');
-    await page.waitForTimeout(400);
-    ok(`${tag}: quiz audio plays`, await page.locator('.play-btn.on').count() === 1);
-    await shot('03-quiz-beat');
-    await click('[data-act=answer][data-v="2"]'); // beat: yes
-    await click('[data-act=answer][data-v="1"]'); // reading: some
-    await click('[data-act=answer][data-v="0"]'); // fills: neither
-    ok(`${tag}: placement -> Day 15`, (await page.textContent('.display')).includes('Day 15'));
-    await shot('04-placement');
-    await click('[data-act=place][data-v="15"]');
+    await page.waitForSelector('.hero');
+    ok(`${tag}: everyone starts at Day 1`, (await page.textContent('.hero .eyebrow')).includes('Day 1 of'));
+    ok(`${tag}: no quiz left`, await page.locator('[data-act=answer]').count() === 0);
+    // experienced player: skip ahead from a lesson
+    await page.goto(BASE + '#/lesson/15'); await page.waitForSelector('[data-act=skip-to]');
+    await shot('03-skip-ahead');
+    page.once('dialog', (d) => d.accept());
+    await click('[data-act=skip-to]');
     await page.waitForSelector('text=Setup, grip and safety');
     await shot('05-refresher');
     await click('[data-act=refresher-done]');
@@ -109,20 +105,12 @@ async function run(theme) {
     await page.waitForSelector('.hero');
     ok(`${tag}: Today moved to Day 16, done for today`, (await page.textContent('.hero')).includes('Done for today'));
 
-    // ---- export, then import restores
-    await page.goto(BASE + '#/settings');
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=export]')]);
-    const path = `${OUT}/_backup-${theme}-${tag}.json`;
-    await dl.saveAs(path);
-    ok(`${tag}: export file is a backup`, JSON.parse(readFileSync(path, 'utf8')).app === 'drum90');
+    // ---- settings: no backup/quiz controls any more
+    await page.goto(BASE + '#/settings'); await page.waitForSelector('[data-act=reset]');
+    ok(`${tag}: no export/import or quiz in settings`, await page.locator('[data-act=export], [data-act=import], [data-act=redo-quiz]').count() === 0);
     await shot('16-settings');
 
     // ---- inject a mid-course state for the rest
-    await page.evaluate((s) => localStorage.setItem('drum90.progress.v1', JSON.stringify(s)), demoState());
-    page.once('dialog', (d) => d.accept());
-    await page.setInputFiles('input[data-act=import]', path);
-    await page.waitForSelector('.hero');
-    ok(`${tag}: import restored Day 16`, (await page.textContent('.hero .eyebrow')).includes('16'));
     await page.evaluate((s) => localStorage.setItem('drum90.progress.v1', JSON.stringify(s)), demoState());
     await page.goto(BASE + '#/today'); await page.reload();
     await page.waitForSelector('.hero');

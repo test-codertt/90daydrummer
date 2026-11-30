@@ -23,22 +23,17 @@ A 90-day course that takes a complete beginner (never played an instrument) to r
 
 ## Decisions already made (don't reopen without Tim)
 - **Platform:** progressive web app (PWA), static files, in a public GitHub repo, hosted free on Vercel (GitHub Pages copy to retire). Installs to phone and desktop home screen; works offline. No app store. No Claude account needed to use it.
-- **Saving:** progress saved on the device (localStorage) + Export / Import (JSON). Optional Google account syncs it across devices via Supabase. The app must keep working fully without an account. Privacy policy: `privacy.html` (contact = GitHub issues; Tim may want his own contact address).
+- **Saving:** progress saved on the device (localStorage). Optional Google account syncs it across devices via Supabase. The app must keep working fully without an account. Privacy policy: `privacy.html` (contact = GitHub issues; Tim may want his own contact address).
 - **Later options only:** Capacitor for app stores; native/Expo only if MIDI scoring on iPhone is wanted (Web MIDI works on desktop Chrome/Edge, not iPhone Safari: check).
 - **Metronome:** default is the kit's own metronome; app shows the BPM to set. App also plays each bar (tap to hear) with synthesized drum sounds via Web Audio.
 - **Kit-agnostic:** add a "your kit" setting. TD-1 users see Coach-mode and button steps; others get general steps.
-- **Placement quiz on first launch (max 4 questions)**, each with a picture/sound where relevant:
-  1. Played drums before? Never / A little / Yes regularly
-  2. Can you play this beat (Rhythm 1, shown + playable) steadily at 70 BPM? No / Slowly / Yes
-  3. Can you read this bar (eighths + a rest)? No / Some / Yes
-  4. Can you play a fill landing the crash on 1, and sixteenth notes? Neither / Fills only / Both
-  Placement: mostly no → Day 1; a little + slow beat → Day 8; beat yes + reads some → Day 15; beat + reading + fills → Day 29.
-  Skipped days are marked "skipped", never deleted, always openable. Anyone skipping Days 1–2 gets a 5-minute setup/grip/safety refresher. Two "too hard" ticks in the first week → suggest moving back a stage.
+- **No placement quiz** (removed 30 Nov 2026 by Tim: it only picked a start day). Everyone starts at Day 1 after choosing their kit. Any lesson ahead of Today offers "Start the course from Day N" (`skipTo`): earlier untouched days become "skipped" (never deleted, always openable). Skipping past Day 2 without having done Days 1-2 gives the 5-minute setup/grip/safety refresher once. Two "too hard" ticks in the first week after a skip → suggest moving back a stage.
+- **No Export/Import** (removed 30 Nov 2026 by Tim). Signed-out users see "Sign in with Google to keep your progress safe" in Settings instead.
 
 ## App screens (minimal, uncluttered: one job per screen, 3 tabs)
 - **Today:** day N of 90, today's Learn + Play titles, one primary "Start / Continue" button, "Only 30 minutes?" option. Progress shown as a 90-pad grid (drum-machine step-sequencer idea).
 - **Lesson:** Learn (steps, visuals, check question with reveal) → Play (notation with tap-to-hear + BPM, steps, pass test, common mistake) → "How did it go?" (3 rows) → Passed / Not yet. Must be resumable after any block.
-- **Plan:** 90-day grid by phase, best tempos, lessons marked too hard, tests passed. Tap any day to open it.
+- **Plan:** months → collapsible week cards (theme from `WEEK_THEMES`, progress pads, x/7 passed; current week open) → a row per day with its Learn + Play headings and status. Plus tests passed, lessons marked too hard, best tempos. Tap any day to open it.
 - **Guide:** how to read the bars, counting chart, sticking, Rhythms 1–10 (playable), rules, how a day runs, sources.
 
 ## Lesson rules the app must implement
@@ -66,7 +61,7 @@ Python 3 + matplotlib. `lessons1/2/3/5/6a/6b.py` build the lesson list (6b is fi
 
 ## How to prove it works before sharing
 0. `node tools/sync-e2e.mjs <url>`: two-device sign-in + sync test against a fake Supabase (must stay green).
-1. Unit tests for progress logic, repeats/skips, feedback rules, placement, export/import, cross-device merge.
+1. Unit tests for progress logic, repeats/skips, feedback rules, skip-ahead, cross-device merge.
 2. `validate.py` passes.
 3. Headless browser (Playwright) screenshots of every screen at 390px and 1280px, light and dark, offline mode.
 4. Tim uses it for a week on his phone (sound, install, feel).
@@ -75,7 +70,6 @@ Python 3 + matplotlib. `lessons1/2/3/5/6a/6b.py` build the lesson list (6b is fi
 ## Interpretations made in the build (Tim to confirm)
 - Too hard + Passed: the pass stands, tempo stays the same (no +5). Too hard + Not yet: repeat 10 BPM slower.
 - Needed more time + Not yet: tomorrow is "part 2", once per lesson, and doesn't use up a repeat.
-- Placement: "Never" on Q1 goes straight to Day 1 (skips Q2-4). Day 29 needs beat Yes + reading Yes + fills.
 - Tempo is tracked per pattern (same bar on different days shares its tempo).
 - Starter Worksheets say +4 BPM; lessons say +5. App uses +5 everywhere.
 

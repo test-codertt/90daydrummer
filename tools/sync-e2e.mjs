@@ -85,8 +85,10 @@ for (const theme of ['light', 'dark']) {
   ok(`${theme}: welcome offers sign-in`, await A.page.locator('a[href="#/signin"]').count() === 1);
   await A.page.click('text=Get started');
   await A.page.click('[data-act=kit][data-v=td1]');
-  for (const v of ['1', '2', '1', '0']) await A.page.click(`[data-act=answer][data-v="${v}"]`);
-  await A.page.click('[data-act=place][data-v="15"]');
+  await A.page.waitForSelector('.hero');
+  await A.page.goto(BASE + '#/lesson/15'); await A.page.waitForSelector('[data-act=skip-to]');
+  A.page.once('dialog', (d) => d.accept());
+  await A.page.click('[data-act=skip-to]');
   await A.page.click('[data-act=refresher-done]');
   await finishLesson(A.page, 15);
   await A.page.goto(BASE + '#/settings');

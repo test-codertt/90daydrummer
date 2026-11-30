@@ -8,7 +8,7 @@ export const STEP_BPM = 5;      // +5 BPM only after a pass
 export const SLOWER_BPM = 10;   // "Too hard": repeat 10 BPM slower
 export const MIN_BPM = 40;
 export const MAX_REPEATS = 2;   // "Not yet": repeat at most twice, then move on
-export const STAGES = [1, 8, 15, 29]; // placement entry points
+export const STAGES = [1, 8, 15, 29]; // stage starts, used to suggest moving back a stage
 export const WEAK_SPOT_DAY = 86;
 
 export const PHASES = [
@@ -28,6 +28,25 @@ export function isoDate(now) {
 }
 
 export function weekOf(day) { return Math.ceil(day / 7); }
+
+// What each week covers (from the lesson titles). Week 13 is Days 85-90.
+export const WEEK_THEMES = [
+  'Setup, sticks and your first beat',
+  'Eighth notes, fills and doubles',
+  'Strokes, accents and off-beats',
+  'Open hi-hat, song charts and the paradiddle',
+  'Sixteenth notes',
+  'Dotted notes, ghosts and flams',
+  'Paradiddles and your first song',
+  'Grooves, playing by ear and improvising',
+  'Triplets and the shuffle',
+  'Ghost-note grooves, flam fills and dynamics',
+  'Your exam piece and Grade 1 technique',
+  'Musicianship, Song 4 and speed',
+  'Mock exams and your final performance',
+];
+
+export function weekRange(week) { return [week * 7 - 6, Math.min(week * 7, TOTAL_DAYS)]; }
 
 export function phaseOf(day) { return PHASES.find((p) => day >= p.from && day <= p.to); }
 
@@ -102,7 +121,7 @@ export function newState(now = Date.now()) {
     createdAt: now,
     updatedAt: now,
     settings: { kit: null, theme: 'system', short: false },
-    placement: null, // {answers, startDay, at}
+    placement: null, // {startDay, at}: set when the course is started
     refresherDone: false,
     current: 1,
     days: {},        // day -> {status, repeats, splits, slowdowns, block, steps, checkShown, tooHard, best, notes[], attempts}
@@ -128,20 +147,6 @@ export function isDone(rec) { return DONE.has(rec.status); }
 
 // ---------- placement
 
-// answers: [q1, q2, q3, q4], each 0/1/2 (No / A little / Yes). q2..q4 may be missing if q1 = Never.
-//  q1 Played drums before?          Never / A little / Yes regularly
-//  q2 Rhythm 1 steadily at 70 BPM?   No / Slowly / Yes
-//  q3 Read a bar (eighths + rest)?   No / Some / Yes
-//  q4 Fill to crash on 1, 16ths?     Neither / Fills only / Both
-export function placementDay(answers) {
-  const [q1 = 0, q2 = 0, q3 = 0, q4 = 0] = answers || [];
-  if (q1 === 0) return 1;                                   // never played: Day 1
-  if (q2 === 2 && q3 === 2 && q4 >= 1) return 29;           // beat + reading + fills
-  if (q2 === 2 && q3 >= 1) return 15;                       // beat yes + reads some
-  if (q2 >= 1) return 8;                                    // a little + slow beat
-  return 1;                                                 // mostly no
-}
-
 export function needsRefresher(startDay) { return startDay > 2; }
 
 export function applyPlacement(state, startDay, answers = null, now = Date.now()) {
@@ -163,6 +168,17 @@ export function setStart(state, startDay) {
     if (d >= startDay && r.status === 'skipped') s.days[d] = { ...r, status: 'todo' };
   }
   s.current = startDay;
+  return s;
+}
+
+// "Already know this? Start the course from Day N": earlier untouched days become skipped (never deleted).
+export function skipTo(state, day, now = Date.now()) {
+  let s = setStart(state, day);
+  s.placement = { ...(state.placement || {}), startDay: day, at: now };
+  const basicsDone = isDone(dayRec(state, 1)) && isDone(dayRec(state, 2));
+  s.refresherDone = !!state.refresherSeen || !needsRefresher(day) || basicsDone;
+  s.moveBackOffered = false;
+  s.updatedAt = now;
   return s;
 }
 
@@ -335,12 +351,7 @@ export function summary(state, lessons) {
   return { passed, tests, testsPassed, skipped, weak: weakSpots(state) };
 }
 
-// ---------- export / import
-
-export function exportState(state, now = Date.now()) {
-  const s = { ...clone(state), lastExport: now };
-  return JSON.stringify({ app: 'drum90', kind: 'progress', schema: SCHEMA, exportedAt: new Date(now).toISOString(), state: s }, null, 1);
-}
+// ---------- stored copies from older versions
 
 export function migrate(raw) {
   const base = newState(raw && raw.createdAt ? raw.createdAt : Date.now());
@@ -349,22 +360,6 @@ export function migrate(raw) {
   return s;
 }
 
-export function importState(text) {
-  let obj;
-  try { obj = JSON.parse(text); } catch { throw new Error("That file isn't a Drum 90 backup (it isn't valid JSON)."); }
-  if (!obj || obj.app !== 'drum90' || obj.kind !== 'progress' || !obj.state) throw new Error("That file isn't a Drum 90 progress backup.");
-  if (typeof obj.schema !== 'number' || obj.schema > SCHEMA) throw new Error('This backup comes from a newer version of Drum 90. Update the app, then import again.');
-  const st = obj.state;
-  if (typeof st.current !== 'number' || st.current < 1 || st.current > TOTAL_DAYS + 1) throw new Error('The backup is damaged (bad current day).');
-  if (typeof st.days !== 'object' || st.days === null || Array.isArray(st.days)) throw new Error('The backup is damaged (days).');
-  for (const k of Object.keys(st.days)) {
-    const d = Number(k);
-    if (!Number.isInteger(d) || d < 1 || d > TOTAL_DAYS) throw new Error(`The backup is damaged (day ${k}).`);
-  }
-  if (typeof st.tempos !== 'object' || st.tempos === null) throw new Error('The backup is damaged (tempos).');
-  if (!Array.isArray(st.sessions)) throw new Error('The backup is damaged (sessions).');
-  return migrate(st);
-}
 
 // ---------- cross-device sync: merge two copies of progress
 // Never loses work: sessions are unioned, each day keeps its furthest-along record,
@@ -402,6 +397,7 @@ export function mergeStates(a, b) {
   out.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
   out.placement = newer.placement || a.placement || b.placement || null;
   out.refresherDone = !!(a.refresherDone || b.refresherDone);
+  if (a.refresherSeen || b.refresherSeen) out.refresherSeen = true;
   out.moveBackOffered = !!(a.moveBackOffered || b.moveBackOffered);
   out.lastExport = Math.max(a.lastExport || 0, b.lastExport || 0) || null;
   out.settings = { ...(a.settings || {}), ...(b.settings || {}), ...(newer.settings || {}) };

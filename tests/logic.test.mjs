@@ -42,28 +42,7 @@ test('day minutes follow the caps', () => {
   assert.equal(L.dayPlan(40, 'Full', false).blocks.reduce((a, b) => a + b.min, 0), 120);
 });
 
-// ---------- placement
-test('placement: mostly no -> Day 1', () => {
-  assert.equal(L.placementDay([0]), 1);
-  assert.equal(L.placementDay([0, 2, 2, 2]), 1); // never played drums
-  assert.equal(L.placementDay([1, 0, 0, 0]), 1);
-  assert.equal(L.placementDay([2, 0, 2, 2]), 1);
-});
-test('placement: a little + slow beat -> Day 8', () => {
-  assert.equal(L.placementDay([1, 1, 0, 0]), 8);
-  assert.equal(L.placementDay([1, 2, 0, 0]), 8);
-  assert.equal(L.placementDay([2, 1, 2, 2]), 8);
-});
-test('placement: beat yes + reads some -> Day 15', () => {
-  assert.equal(L.placementDay([1, 2, 1, 0]), 15);
-  assert.equal(L.placementDay([2, 2, 1, 2]), 15);
-  assert.equal(L.placementDay([2, 2, 2, 0]), 15);
-});
-test('placement: beat + reading + fills -> Day 29', () => {
-  assert.equal(L.placementDay([2, 2, 2, 1]), 29);
-  assert.equal(L.placementDay([1, 2, 2, 2]), 29);
-});
-
+// ---------- start / skip ahead
 test('placement marks earlier days skipped, never deletes, refresher only past Day 2', () => {
   const s = fresh(15);
   assert.equal(s.current, 15);
@@ -261,37 +240,6 @@ test('functions never mutate their input', () => {
   assert.equal(JSON.stringify(s), snap);
 });
 
-// ---------- export / import
-test('export -> import round-trips progress', () => {
-  let s = fresh(8);
-  s = finish(s, 8, 'passed').state;
-  const text = L.exportState(s, T0);
-  const back = L.importState(text);
-  assert.equal(back.current, 9);
-  assert.equal(L.dayRec(back, 8).status, 'passed');
-  assert.equal(L.dayRec(back, 3).status, 'skipped');
-  assert.equal(back.lastExport, T0);
-});
-
-test('import rejects bad files with a plain message', () => {
-  assert.throws(() => L.importState('not json'), /isn't a Drum 90 backup/);
-  assert.throws(() => L.importState('{"app":"other"}'), /isn't a Drum 90 progress backup/);
-  const good = JSON.parse(L.exportState(fresh(), T0));
-  assert.throws(() => L.importState(JSON.stringify({ ...good, schema: 99 })), /newer version/);
-  const bad = structuredClone(good); bad.state.current = 500;
-  assert.throws(() => L.importState(JSON.stringify(bad)), /damaged/);
-  const bad2 = structuredClone(good); bad2.state.days = { 200: {} };
-  assert.throws(() => L.importState(JSON.stringify(bad2)), /damaged/);
-  const bad3 = structuredClone(good); delete bad3.state.sessions;
-  assert.throws(() => L.importState(JSON.stringify(bad3)), /damaged/);
-});
-
-test('import fills in settings added in later versions', () => {
-  const good = JSON.parse(L.exportState(fresh(), T0));
-  delete good.state.settings.short;
-  const back = L.importState(JSON.stringify(good));
-  assert.equal(back.settings.short, false);
-});
 
 // ---------- cross-device merge
 test('merge: a state merged with itself is unchanged', () => {
@@ -346,4 +294,35 @@ test('merge: a fresh device signing in picks up the existing progress', () => {
   assert.equal(m.placement.startDay, 15);
   assert.equal(m.current, 16);
   assert.equal(L.dayRec(m, 3).status, 'skipped');
+});
+
+test('skip ahead: earlier untouched days skipped, passed days kept, Today moves', () => {
+  let s = finish(fresh(1), 1, 'passed', {}, T0).state;
+  s = L.skipTo(s, 15, T0 + 1000);
+  assert.equal(s.current, 15);
+  assert.equal(L.dayRec(s, 1).status, 'passed');
+  for (let d = 2; d < 15; d++) assert.equal(L.dayRec(s, d).status, 'skipped');
+  assert.equal(s.placement.startDay, 15);
+  assert.equal(s.refresherDone, false); // skipped Day 2: gets the setup/grip/safety refresher
+});
+
+test('skip ahead: no refresher if Days 1 and 2 were done', () => {
+  let s = finish(fresh(1), 1, 'passed', {}, T0).state;
+  s = finish(s, 2, 'passed', {}, T0 + DAY).state;
+  s = { ...s, refresherDone: false };
+  assert.equal(L.skipTo(s, 29).refresherDone, true);
+});
+
+test('skip ahead: no second refresher once it has been seen', () => {
+  const s = { ...fresh(1), refresherSeen: true };
+  assert.equal(L.skipTo(s, 15).refresherDone, true);
+});
+
+test('skip ahead re-arms the move-back suggestion for the new start', () => {
+  let s = L.skipTo(fresh(1), 15, T0);
+  let r = finish(s, 15, 'notyet', { difficulty: 'hard' });
+  r = finish(r.state, 15, 'notyet', { difficulty: 'hard' });
+  assert.deepEqual(r.advice.find((a) => a.kind === 'moveBack'), { kind: 'moveBack', to: 8 });
+  const again = L.skipTo(r.state, 29);
+  assert.equal(again.moveBackOffered, false);
 });
