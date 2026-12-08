@@ -180,7 +180,7 @@ async function run(theme) {
       await page.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }); })));
       await shot('14-guide-' + id);
     }
-    ok(`${tag}: 10 rhythms playable`, (await page.goto(BASE + '#/guide/rhythms'), await page.waitForSelector('.play-btn'), await page.locator('.play-btn').count()) === 10);
+    ok(`${tag}: 10 rhythms playable, each with Play along`, (await page.goto(BASE + '#/guide/rhythms'), await page.waitForSelector('.play-btn'), await page.locator('button.play-btn[data-act=play]').count()) === 10 && (await page.locator('.along-btn').count()) === 10);
     await page.goto(BASE + '#/lesson/86'); await page.waitForSelector('.weak');
     ok(`${tag}: Day 86 lists weak spots`, (await page.textContent('.weak')).includes('Day 15'));
     await shot('15-day86-weak');
