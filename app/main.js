@@ -4,6 +4,8 @@ import * as Store from './store.js';
 import * as Audio from './audio.js';
 import { GUIDE, REFRESHER } from './guide.js';
 import * as Sync from './sync.js';
+import * as Listen from './listen.js';
+import * as Along from './along.js';
 
 export const VERSION = '0.1.0';
 
@@ -26,7 +28,7 @@ const getS = () => S;
 function applyRemote(next) {
   S = next; Store.save(S);
   const typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
-  if (!typing && !location.hash.startsWith('#/start')) render();
+  if (!typing && !location.hash.startsWith('#/start') && !Along.isRoute(location.hash)) render();
 }
 function toast(msg) {
   const t = document.getElementById('toast');
@@ -46,6 +48,7 @@ const ICON = {
   search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
   chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
 };
 
@@ -127,7 +130,7 @@ function figure(v, i, { bpm = null, playable = true } = {}) {
         <button class="step-btn" data-act="bpm" data-d="-5" data-id="${id}" data-key="${esc(L.exerciseKey(v))}" aria-label="5 BPM slower">−</button>
         <span class="bpm"><b id="${id}-bpm">${t}</b> BPM<small>set your metronome</small></span>
         <button class="step-btn" data-act="bpm" data-d="5" data-id="${id}" data-key="${esc(L.exerciseKey(v))}" aria-label="5 BPM faster">+</button>
-      </span></div>${counts}` : ''}
+      </span>${Listen.supported() ? `<a class="play-btn along-btn" href="#/along/${v.src.replace(/^vis\/|\.svg$/g, '')}" data-act="along-open">${ICON.mic}<span>Play along</span></a>` : ''}</div>${counts}` : ''}
   </figure>`;
 }
 
@@ -550,10 +553,22 @@ function viewSettings() {
     <section class="block"><h2 class="h2">Start again</h2>
       <button class="btn danger" data-act="reset">Reset all progress</button></section>
     <section class="block"><h2 class="h2">Sound</h2><p class="muted small">"Hear it" plays each bar with built-in drum sounds and a soft click on each beat. No sound on iPhone? Check the silent switch and the volume. For practice, use your kit's own metronome at the BPM shown.</p></section>
+    ${alongSection()}
     <section class="block"><h2 class="h2">About</h2><p class="muted small">Drum 90 v${VERSION}. Free, works offline, account optional. App code: MIT licence. Lesson content: © the author.</p></section>
     ${syncSection()}
     ${accountSection()}`,
   { header: topbar('Settings', { back: '#/today' }) });
+}
+
+function alongSection() {
+  if (!Listen.supported()) return '';
+  const k = Listen.loadKit();
+  const names = { kick: 'kick', sn: 'snare', hh: 'hi-hat', t1: 'tom 1', t2: 'tom 2', ft: 'floor tom', ride: 'ride', crash: 'crash' };
+  const learned = k ? Object.keys(k.drums || {}).map((d) => names[d]).join(', ') : '';
+  return `<section class="block"><h2 class="h2">Play along</h2>
+    <p class="muted small">Optional. The app listens through your microphone while you play a bar and marks each hit. It first needs to learn your kit's sounds (about 2 minutes, once per device). Sound is analysed on this device and never recorded or sent.</p>
+    ${k ? `<p class="small">Set up on this device: ${esc(learned || 'timing only')}.</p>` : ''}
+    <div class="row-btns"><a class="btn secondary" href="#/ear" data-act="ear-from-settings">${k ? 'Set up again' : 'Teach it my kit'}</a>${k ? '<button class="btn secondary" data-act="ear-forget">Forget my kit</button>' : ''}</div></section>`;
 }
 
 function viewNotFound() {
@@ -569,6 +584,7 @@ function render() {
   applyTheme();
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   let route = parts[0] || 'today';
+  Along.leave(route);
   if (needsOnboarding() && route !== 'start' && route !== 'signin') { location.replace('#/start'); return; }
   let html;
   if (route === 'start') html = viewStart();
@@ -579,9 +595,11 @@ function render() {
   else if (route === 'settings') html = viewSettings();
   else if (route === 'signin') html = viewSignIn();
   else if (route === 'refresher') html = viewRefresher();
+  else if (route === 'along') html = Along.viewAlong(parts[1]);
+  else if (route === 'ear') html = Along.viewSetup();
   else html = viewNotFound();
   $app.innerHTML = html;
-  document.title = route === 'lesson' ? `Day ${parts[1]} · Drum 90` : 'Drum 90';
+  document.title = route === 'lesson' ? `Day ${parts[1]} · Drum 90` : route === 'along' || route === 'ear' ? 'Play along · Drum 90' : 'Drum 90';
   if (render.lastRoute !== location.hash) { window.scrollTo(0, 0); render.lastRoute = location.hash; }
 }
 
@@ -702,6 +720,8 @@ $app.addEventListener('click', (e) => {
       if (Audio.isPlaying(id)) startPlay(btn); // switch speed straight away
       break;
     }
+    case 'ear-forget': if (confirm('Forget the drum sounds learned on this device?')) { Listen.forgetKit(); render(); } break;
+    case 'ear-from-settings': Along.setReturn('#/settings'); break;
     case 'reset': {
       const msg = Sync.signedIn() ? 'Delete all progress on this device AND in your account? This cannot be undone.' : 'Delete all progress on this device? This cannot be undone.';
       if (confirm(msg)) {
@@ -754,7 +774,7 @@ $app.addEventListener('input', (e) => {
 
 window.addEventListener('hashchange', render);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
-document.addEventListener('visibilitychange', () => { if (document.hidden) Audio.stop(); else Sync.scheduleSync(getS, applyRemote, 300); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { Audio.stop(); Along.leave(''); if (Along.isRoute(location.hash)) render(); } else Sync.scheduleSync(getS, applyRemote, 300); });
 window.addEventListener('online', () => Sync.scheduleSync(getS, applyRemote, 300));
 
 // ---------- service worker (offline) with a gentle update prompt
@@ -785,6 +805,8 @@ function registerSW() {
 }
 
 // ---------- boot
+
+Along.init({ esc, ICON, VIS, getS, commit: (n) => commit(n), L, Audio, shell, topbar, toast, go });
 
 (async function boot() {
   try { await loadContent(); } catch {

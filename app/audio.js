@@ -21,6 +21,10 @@ function ensure() {
   return ctx;
 }
 
+export function context() { return ensure(); }
+// A metronome click at audio-clock time t (used by Play along).
+export function clickAt(t, accent = false) { if (ensure()) VOICES.click(t, 0.9, accent); }
+
 export function audioSupported() { return !!(window.AudioContext || window.webkitAudioContext); }
 
 function env(g, t, peak, decay, attack = 0.001) {
